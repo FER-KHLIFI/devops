@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     options {
-        timestamps()
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '20'))
     }
@@ -19,7 +18,6 @@ pipeline {
         IMAGE_NAME     = 'accessnode-api'
         IMAGE_TAG      = "${BUILD_NUMBER}"
         SONAR_HOST_URL = 'http://sonarqube:9000'
-        NEXUS_URL      = 'http://nexus:8081'
         NEXUS_RAW_URL  = 'http://nexus:8081/repository/accessnode-raw'
         DOCKER_NETWORK = 'devops_default'
     }
@@ -32,73 +30,69 @@ pipeline {
         }
 
         stage('Build C++') {
-            agent {
-                docker {
-                    image "${PYTHON_IMAGE}"
-                    reuseNode true
-                }
-            }
             steps {
                 sh '''
                     set -eu
-                    apt-get update
-                    apt-get install -y --no-install-recommends cmake g++ make gcovr
-                    cmake -S . -B build-ci \
-                        -DCMAKE_BUILD_TYPE=Debug \
-                        -DACCESSNODE_COVERAGE=ON
-                    cmake --build build-ci --parallel 2
+                    docker run --rm \
+                        -v "$PWD:/work" -w /work \
+                        "${PYTHON_IMAGE}" \
+                        bash -lc '
+                            set -eu
+                            apt-get update
+                            apt-get install -y --no-install-recommends cmake g++ make gcovr
+                            cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Debug -DACCESSNODE_COVERAGE=ON
+                            cmake --build build-ci --parallel 2
+                        '
                 '''
             }
         }
 
         stage('Test C++ + Coverage') {
-            agent {
-                docker {
-                    image "${PYTHON_IMAGE}"
-                    reuseNode true
-                }
-            }
             steps {
                 sh '''
                     set -eu
-                    apt-get update >/dev/null
-                    apt-get install -y --no-install-recommends gcovr >/dev/null
-
-                    ctest --test-dir build-ci --output-on-failure --output-junit cpp-results.xml
-                    cp -f build-ci/cpp-results.xml cpp-results.xml
-
-                    gcovr -r . build-ci \
-                        --filter=src/access_node.cpp \
-                        --xml coverage-cpp.xml \
-                        --txt coverage-cpp.txt \
-                        --fail-under-line "${COVERAGE_MIN}"
-                    echo "===== Couverture C++ ====="
-                    cat coverage-cpp.txt
+                    docker run --rm \
+                        -v "$PWD:/work" -w /work \
+                        -e COVERAGE_MIN="${COVERAGE_MIN}" \
+                        "${PYTHON_IMAGE}" \
+                        bash -lc '
+                            set -eu
+                            apt-get update >/dev/null
+                            apt-get install -y --no-install-recommends gcovr >/dev/null
+                            ctest --test-dir build-ci --output-on-failure --output-junit cpp-results.xml
+                            cp -f build-ci/cpp-results.xml cpp-results.xml
+                            gcovr -r . build-ci \
+                                --filter=src/access_node.cpp \
+                                --xml coverage-cpp.xml \
+                                --txt coverage-cpp.txt \
+                                --fail-under-line "${COVERAGE_MIN}"
+                            echo "===== Couverture C++ ====="
+                            cat coverage-cpp.txt
+                        '
                 '''
             }
         }
 
         stage('Test Python + Coverage') {
-            agent {
-                docker {
-                    image "${PYTHON_IMAGE}"
-                    reuseNode true
-                }
-            }
             steps {
                 sh '''
                     set -eu
-                    python -m pip install --no-cache-dir \
-                        -r backend/requirements.txt pytest pytest-cov
-
-                    cd backend
-                    ACCESSNODE_MQTT_ENABLED=0 python -m pytest -q tests \
-                        --junitxml=../python-results.xml \
-                        --cov=. \
-                        --cov-config=../.coveragerc \
-                        --cov-report=xml:../coverage-python.xml \
-                        --cov-report=term-missing \
-                        --cov-fail-under="${COVERAGE_MIN}"
+                    docker run --rm \
+                        -v "$PWD:/work" -w /work/backend \
+                        -e COVERAGE_MIN="${COVERAGE_MIN}" \
+                        -e ACCESSNODE_MQTT_ENABLED=0 \
+                        "${PYTHON_IMAGE}" \
+                        bash -lc '
+                            set -eu
+                            python -m pip install --no-cache-dir -r requirements.txt pytest pytest-cov
+                            python -m pytest -q tests \
+                                --junitxml=/work/python-results.xml \
+                                --cov=. \
+                                --cov-config=/work/.coveragerc \
+                                --cov-report=xml:/work/coverage-python.xml \
+                                --cov-report=term-missing \
+                                --cov-fail-under="${COVERAGE_MIN}"
+                        '
                 '''
             }
         }
