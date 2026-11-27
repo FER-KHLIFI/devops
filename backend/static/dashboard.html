@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AccessNode | Dashboard</title>
+<style>
+:root{color-scheme:light;font-family:Inter,Arial,sans-serif;color:#19243a;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}header{background:#14213d;color:#fff;padding:26px max(24px,calc((100vw - 1100px)/2))}header h1{margin:0;font-size:28px}header p{opacity:.8;margin:8px 0 0}main{max-width:1100px;margin:32px auto;padding:0 20px}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card,.panel{border-radius:14px;background:white;padding:24px;box-shadow:0 4px 20px #14213d10}.card .number{font-size:38px;font-weight:750;margin-top:12px}.green{color:#18845a}.red{color:#c6354a}.panel{margin-top:22px;overflow:auto}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}input,select{padding:10px 12px;border:1px solid #ced7e5;border-radius:8px;background:#fff;font:inherit}input{flex:1;min-width:190px}table{width:100%;border-collapse:collapse}td,th{padding:13px;text-align:left;border-bottom:1px solid #e7ebf2}th{font-size:12px;letter-spacing:.04em;color:#6a778b;text-transform:uppercase}small{color:#64748b}.status{font-size:12px;font-weight:700;border-radius:100px;padding:6px 10px;white-space:nowrap}.ok{background:#e1f7ee;color:#116941}.no{background:#fde7ea;color:#a51f38}.hint{color:#607086}.error{color:#b42336}footer{margin-top:20px;font-size:12px;color:#667085}@media(max-width:650px){.kpis{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>◈ AccessNode</h1><p>Contrôle d’accès RFID · Tableau de bord local</p></header><main>
+<section class="kpis"><div class="card">Événements<div class="number" id="total">—</div></div><div class="card">Autorisés<div class="number green" id="allowed">—</div></div><div class="card">Refusés<div class="number red" id="denied">—</div></div></section>
+<section class="panel"><h2>Journal des événements</h2><div class="toolbar"><input id="search" placeholder="Rechercher un badge…" aria-label="Rechercher un badge"><select id="filter" aria-label="Filtrer les décisions"><option value="all">Toutes les décisions</option><option value="allowed">Accès autorisés</option><option value="denied">Accès refusés</option></select><small id="updated">Actualisation automatique · 3 s</small></div><p id="error" class="error" role="status"></p><table><thead><tr><th>ID</th><th>Badge</th><th>Décision</th><th>Date UTC</th><th>Porte</th></tr></thead><tbody id="events"></tbody></table></section>
+<footer>Prototype pédagogique — ne pas déployer en production sans authentification, TLS et politique de confidentialité.</footer>
+</main><script>
+const $=id=>document.getElementById(id);
+let currentEvents=[];
+function render(){
+  const term=$('search').value.trim().toLowerCase(), filter=$('filter').value;
+  const rows=currentEvents.filter(e=>String(e.badge_id).toLowerCase().includes(term) && (filter==='all'||(filter==='allowed' ? e.decision==='ACCESS_GRANTED' : e.decision!=='ACCESS_GRANTED')));
+  const tbody=$('events');tbody.replaceChildren();
+  for(const e of rows){
+    const tr=document.createElement('tr');
+    for(const value of [e.id,e.badge_id,e.decision,e.timestamp,e.door_state]){
+      const td=document.createElement('td');
+      if(value===e.decision){const span=document.createElement('span');span.className='status '+(e.decision==='ACCESS_GRANTED'?'ok':'no');span.textContent=value;td.append(span)}
+      else{td.textContent=value??'—'}tr.append(td);
+    }tbody.append(tr);
+  }
+  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.className='hint';td.textContent='Aucun événement correspondant';tr.append(td);tbody.append(tr)}
+}
+async function refresh(){try{
+ const [response,statsResponse]=await Promise.all([fetch('/events'),fetch('/stats')]);
+ if(!response.ok||!statsResponse.ok)throw Error('API inaccessible ou autorisation requise');
+ currentEvents=await response.json();const stats=await statsResponse.json();
+ $('total').textContent=stats.total;$('allowed').textContent=stats.allowed;$('denied').textContent=stats.denied;
+ $('error').textContent='';$('updated').textContent='Mis à jour '+new Date().toLocaleTimeString('fr-FR');render();
+ }catch(err){$('error').textContent=err.message}}
+$('search').addEventListener('input',render);$('filter').addEventListener('change',render);refresh();setInterval(refresh,3000);
+</script></body></html>
