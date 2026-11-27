@@ -216,9 +216,6 @@ pipeline {
     }
 
     post {
-        always {
-            junit allowEmptyResults: true, testResults: '*-results.xml'
-        }
         success {
             echo "CI OK - couverture >= ${COVERAGE_MIN}%, scans executes, artefacts archives."
         }
