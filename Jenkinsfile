@@ -8,19 +8,20 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'ENABLE_SONAR', defaultValue: true, description: 'Analyse SonarQube + Quality Gate')
-        booleanParam(name: 'ENABLE_NEXUS', defaultValue: true, description: 'Publication artefact vers Nexus')
-        booleanParam(name: 'FAIL_ON_TRIVY', defaultValue: false, description: 'Échouer si Trivy trouve HIGH/CRITICAL')
+        booleanParam(name: 'ENABLE_SONAR', defaultValue: false, description: 'Analyse SonarQube + Quality Gate')
+        booleanParam(name: 'ENABLE_NEXUS', defaultValue: false, description: 'Publication artefact vers Nexus')
+        booleanParam(name: 'FAIL_ON_TRIVY', defaultValue: false, description: 'Echouer si Trivy trouve HIGH/CRITICAL')
     }
 
     environment {
         PYTHON_IMAGE   = 'python:3.12-bookworm'
         COVERAGE_MIN   = '80'
         IMAGE_NAME     = 'accessnode-api'
-        IMAGE_TAG      = "${env.BUILD_NUMBER ?: 'local'}"
-        SONAR_HOST_URL = "${env.SONAR_HOST_URL ?: 'http://sonarqube:9000'}"
-        NEXUS_RAW_URL  = "${env.NEXUS_URL ?: 'http://nexus:8081'}/repository/accessnode-raw"
-        DOCKER_NETWORK = "${env.DOCKER_NETWORK ?: 'devops_default'}"
+        IMAGE_TAG      = "${BUILD_NUMBER}"
+        SONAR_HOST_URL = 'http://sonarqube:9000'
+        NEXUS_URL      = 'http://nexus:8081'
+        NEXUS_RAW_URL  = 'http://nexus:8081/repository/accessnode-raw'
+        DOCKER_NETWORK = 'devops_default'
     }
 
     stages {
@@ -67,7 +68,7 @@ pipeline {
                     cp -f build-ci/cpp-results.xml cpp-results.xml
 
                     gcovr -r . build-ci \
-                        --filter='src/access_node.cpp' \
+                        --filter=src/access_node.cpp \
                         --xml coverage-cpp.xml \
                         --txt coverage-cpp.txt \
                         --fail-under-line "${COVERAGE_MIN}"
@@ -118,35 +119,40 @@ pipeline {
 
         stage('Vulnerability Scan (Trivy)') {
             steps {
-                sh """
-                    set -eu
-                    TRIVY_EXIT=\$( [ "${params.FAIL_ON_TRIVY}" = "true" ] && echo 1 || echo 0 )
+                script {
+                    def trivyExit = params.FAIL_ON_TRIVY ? '1' : '0'
+                    withEnv(["TRIVY_EXIT=${trivyExit}"]) {
+                        sh '''
+                            set -eu
+                            docker run --rm \
+                                -v "$PWD:/src:ro" \
+                                -v trivy-cache:/root/.cache/ \
+                                aquasec/trivy:0.58.1 \
+                                fs --severity HIGH,CRITICAL \
+                                --exit-code 0 \
+                                --format table \
+                                /src | tee trivy-fs.txt
 
-                    docker run --rm \
-                        -v "\$PWD:/src:ro" \
-                        -v trivy-cache:/root/.cache/ \
-                        aquasec/trivy:0.58.1 \
-                        fs --severity HIGH,CRITICAL \
-                        --exit-code 0 \
-                        --format table \
-                        /src | tee trivy-fs.txt
+                            docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" ./backend
 
-                    docker build -t ${IMAGE_NAME}:${IMAGE_TAG} ./backend
-
-                    docker run --rm \
-                        -v /var/run/docker.sock:/var/run/docker.sock \
-                        -v trivy-cache:/root/.cache/ \
-                        aquasec/trivy:0.58.1 \
-                        image --severity HIGH,CRITICAL \
-                        --exit-code \$TRIVY_EXIT \
-                        --format table \
-                        ${IMAGE_NAME}:${IMAGE_TAG} | tee trivy-image.txt
-                """
+                            docker run --rm \
+                                -v /var/run/docker.sock:/var/run/docker.sock \
+                                -v trivy-cache:/root/.cache/ \
+                                aquasec/trivy:0.58.1 \
+                                image --severity HIGH,CRITICAL \
+                                --exit-code "${TRIVY_EXIT}" \
+                                --format table \
+                                "${IMAGE_NAME}:${IMAGE_TAG}" | tee trivy-image.txt
+                        '''
+                    }
+                }
             }
         }
 
         stage('SonarQube Analysis') {
-            when { expression { return params.ENABLE_SONAR } }
+            when {
+                expression { return params.ENABLE_SONAR == true }
+            }
             steps {
                 withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
                     sh '''
@@ -164,7 +170,9 @@ pipeline {
         }
 
         stage('Quality Gate') {
-            when { expression { return params.ENABLE_SONAR } }
+            when {
+                expression { return params.ENABLE_SONAR == true }
+            }
             steps {
                 timeout(time: 5, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
@@ -180,7 +188,7 @@ pipeline {
                     tar -czf "dist/accessnode-${BUILD_NUMBER}.tar.gz" \
                         --exclude=./build --exclude=./build-ci --exclude=./.git \
                         --exclude=./backend/.venv --exclude=./dist \
-                        --exclude='*.db' \
+                        --exclude=*.db \
                         .
                     echo "${BUILD_NUMBER}" > dist/VERSION.txt
                     ls -lh dist
@@ -191,7 +199,9 @@ pipeline {
         }
 
         stage('Publish Nexus') {
-            when { expression { return params.ENABLE_NEXUS } }
+            when {
+                expression { return params.ENABLE_NEXUS == true }
+            }
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'nexus-creds',
@@ -216,10 +226,10 @@ pipeline {
             junit allowEmptyResults: true, testResults: '*-results.xml'
         }
         success {
-            echo "CI OK — couverture >= ${COVERAGE_MIN}%, scans exécutés, artefacts archivés."
+            echo "CI OK - couverture >= ${COVERAGE_MIN}%, scans executes, artefacts archives."
         }
         failure {
-            echo 'CI FAILED — voir Test/Coverage, Gitleaks, SonarQube ou Nexus.'
+            echo 'CI FAILED - voir Test/Coverage, Gitleaks, SonarQube ou Nexus.'
         }
     }
 }

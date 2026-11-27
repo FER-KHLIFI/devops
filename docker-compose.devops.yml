@@ -11,6 +11,7 @@ services:
     container_name: devops-jenkins
     privileged: true
     user: root
+    restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"
       - "127.0.0.1:50000:50000"
@@ -33,7 +34,8 @@ services:
     image: sonarqube:community
     container_name: devops-sonarqube
     ports:
-      - "127.0.0.1:9000:9000"
+      # 9000 souvent déjà pris (autre SonarQube) → 9001 sur l'hôte
+      - "127.0.0.1:9001:9000"
     environment:
       SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
     volumes:
