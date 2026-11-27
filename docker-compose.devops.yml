@@ -1,0 +1,61 @@
+# Stack DevOps locale : Jenkins + SonarQube + Nexus
+# Démarrage : docker compose -f docker-compose.devops.yml up -d
+# Réseau partagé avec le scanner Sonar du Jenkinsfile (devops_default)
+
+name: devops
+
+services:
+  jenkins:
+    build: ./ops/jenkins
+    image: accessnode-jenkins:lts
+    container_name: devops-jenkins
+    privileged: true
+    user: root
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:50000:50000"
+    environment:
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
+      SONAR_HOST_URL: http://sonarqube:9000
+      NEXUS_URL: http://nexus:8081
+      DOCKER_NETWORK: devops_default
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./:/workspace:ro
+    depends_on:
+      - sonarqube
+      - nexus
+    networks:
+      - default
+
+  sonarqube:
+    image: sonarqube:community
+    container_name: devops-sonarqube
+    ports:
+      - "127.0.0.1:9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_logs:/opt/sonarqube/logs
+      - sonarqube_extensions:/opt/sonarqube/extensions
+    networks:
+      - default
+
+  nexus:
+    image: sonatype/nexus3:latest
+    container_name: devops-nexus
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - nexus_data:/nexus-data
+    networks:
+      - default
+
+volumes:
+  jenkins_home:
+  sonarqube_data:
+  sonarqube_logs:
+  sonarqube_extensions:
+  nexus_data:

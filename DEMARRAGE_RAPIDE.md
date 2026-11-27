@@ -39,13 +39,21 @@ Depuis la racine : `docker compose up --build -d`. Visite `http://127.0.0.1:8001
 
 **Attention :** le Compose utilise un broker sur le port hôte **1884**, et une base de données **différente** du mode local. Le simulateur C++ présent se connecte par défaut au port 1883 : ses messages ne seront donc pas transmis au conteneur MQTT sur 1884 sans adaptation. Utilise le mode local en premier pour le test complet. Ne jamais exposer les ports au réseau public, ce stack est une maquette non sécurisée.
 
+## CI/CD (Jenkins, SonarQube, Nexus, Gitleaks, Trivy)
+
+Voir [docs/CI-CD.md](docs/CI-CD.md). Stack locale :
+
+```bash
+docker compose -f docker-compose.devops.yml up -d --build
+```
+
 ## Ce qui reste à réaliser pour satisfaire l'ensemble du cahier des charges
 
 - Authentification complète et rôles admin, pseudonymisation des badges et séparation des droits.
 - Révocation persistante et synchronisation des badges avec le contrôleur.
 - Vérification des limites de temporisation et injection de défauts (19 exigences).
 - Tests performance p95 (1000 décisions), 24h de déduplication, reprise <30s et sécurité.
-- 4 panneaux Grafana + 2 alertes, pipeline Jenkins, SonarQube, Nexus et scan secrets.
+- 4 panneaux Grafana + 2 alertes (pipeline Jenkins / Sonar / Nexus / scans : voir docs/CI-CD.md).
 - Validation du binôme/encadrant et documentation finale.
 
 Les secrets MQTT et API ne sont **pas configurés** dans cette démonstration. Utiliser uniquement sur machine locale et badges fictifs.

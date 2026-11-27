@@ -1,0 +1,7 @@
+title = "AccessNode gitleaks"
+
+[extend]
+useDefault = true
+
+# Aucun secret réel dans ce dépôt pédagogique.
+# Ajouter ici d'éventuels faux positifs documentés si besoin.
