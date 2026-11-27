@@ -13,19 +13,23 @@ pipeline {
     }
 
     environment {
-        PYTHON_IMAGE   = 'python:3.12-bookworm'
-        COVERAGE_MIN   = '80'
-        IMAGE_NAME     = 'accessnode-api'
-        IMAGE_TAG      = "${BUILD_NUMBER}"
-        SONAR_HOST_URL = 'http://sonarqube:9000'
-        NEXUS_RAW_URL  = 'http://nexus:8081/repository/accessnode-raw'
-        DOCKER_NETWORK = 'devops_default'
+        PYTHON_IMAGE    = 'python:3.12-bookworm'
+        COVERAGE_MIN    = '80'
+        IMAGE_NAME      = 'accessnode-api'
+        IMAGE_TAG       = "${BUILD_NUMBER}"
+        SONAR_HOST_URL  = 'http://sonarqube:9000'
+        NEXUS_RAW_URL   = 'http://nexus:8081/repository/accessnode-raw'
+        DOCKER_NETWORK  = 'devops_default'
+        // Volume nommé du compose (docker-in-docker) : pas $PWD hôte
+        JENKINS_VOLUME  = 'devops_jenkins_home'
+        WS_IN_VOLUME    = "/var/jenkins_home/workspace/${JOB_NAME}"
     }
 
     stages {
         stage('Checkout') {
             steps {
                 checkout scm
+                sh 'ls -la && test -f CMakeLists.txt'
             }
         }
 
@@ -34,12 +38,14 @@ pipeline {
                 sh '''
                     set -eu
                     docker run --rm \
-                        -v "$PWD:/work" -w /work \
+                        -v "${JENKINS_VOLUME}:/var/jenkins_home" \
+                        -w "${WS_IN_VOLUME}" \
                         "${PYTHON_IMAGE}" \
                         bash -lc '
                             set -eu
                             apt-get update
                             apt-get install -y --no-install-recommends cmake g++ make gcovr
+                            test -f CMakeLists.txt
                             cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Debug -DACCESSNODE_COVERAGE=ON
                             cmake --build build-ci --parallel 2
                         '
@@ -52,7 +58,8 @@ pipeline {
                 sh '''
                     set -eu
                     docker run --rm \
-                        -v "$PWD:/work" -w /work \
+                        -v "${JENKINS_VOLUME}:/var/jenkins_home" \
+                        -w "${WS_IN_VOLUME}" \
                         -e COVERAGE_MIN="${COVERAGE_MIN}" \
                         "${PYTHON_IMAGE}" \
                         bash -lc '
@@ -78,7 +85,8 @@ pipeline {
                 sh '''
                     set -eu
                     docker run --rm \
-                        -v "$PWD:/work" -w /work/backend \
+                        -v "${JENKINS_VOLUME}:/var/jenkins_home" \
+                        -w "${WS_IN_VOLUME}/backend" \
                         -e COVERAGE_MIN="${COVERAGE_MIN}" \
                         -e ACCESSNODE_MQTT_ENABLED=0 \
                         "${PYTHON_IMAGE}" \
@@ -86,10 +94,10 @@ pipeline {
                             set -eu
                             python -m pip install --no-cache-dir -r requirements.txt pytest pytest-cov
                             python -m pytest -q tests \
-                                --junitxml=/work/python-results.xml \
+                                --junitxml=../python-results.xml \
                                 --cov=. \
-                                --cov-config=/work/.coveragerc \
-                                --cov-report=xml:/work/coverage-python.xml \
+                                --cov-config=../.coveragerc \
+                                --cov-report=xml:../coverage-python.xml \
                                 --cov-report=term-missing \
                                 --cov-fail-under="${COVERAGE_MIN}"
                         '
@@ -102,10 +110,11 @@ pipeline {
                 sh '''
                     set -eu
                     docker run --rm \
-                        -v "$PWD:/repo" \
+                        -v "${JENKINS_VOLUME}:/var/jenkins_home" \
+                        -w "${WS_IN_VOLUME}" \
                         zricethezav/gitleaks:v8.18.4 \
-                        detect --source=/repo --verbose --redact \
-                        --report-path=/repo/gitleaks-report.json \
+                        detect --source="${WS_IN_VOLUME}" --verbose --redact \
+                        --report-path="${WS_IN_VOLUME}/gitleaks-report.json" \
                         --report-format=json
                 '''
             }
@@ -119,13 +128,13 @@ pipeline {
                         sh '''
                             set -eu
                             docker run --rm \
-                                -v "$PWD:/src:ro" \
+                                -v "${JENKINS_VOLUME}:/var/jenkins_home:ro" \
                                 -v trivy-cache:/root/.cache/ \
                                 aquasec/trivy:0.58.1 \
                                 fs --severity HIGH,CRITICAL \
                                 --exit-code 0 \
                                 --format table \
-                                /src | tee trivy-fs.txt
+                                "${WS_IN_VOLUME}" | tee trivy-fs.txt
 
                             docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" ./backend
 
@@ -155,9 +164,10 @@ pipeline {
                             --network "${DOCKER_NETWORK}" \
                             -e SONAR_HOST_URL="${SONAR_HOST_URL}" \
                             -e SONAR_TOKEN="${SONAR_TOKEN}" \
-                            -v "$PWD:/usr/src" \
+                            -v "${JENKINS_VOLUME}:/var/jenkins_home" \
+                            -w "${WS_IN_VOLUME}" \
                             sonarsource/sonar-scanner-cli:11 \
-                            -Dsonar.projectBaseDir=/usr/src
+                            -Dsonar.projectBaseDir="${WS_IN_VOLUME}"
                     '''
                 }
             }
