@@ -63,10 +63,11 @@ pipeline {
             steps {
                 sh '''
                     set -eu
-                    python3 -m pip install --no-cache-dir --break-system-packages \
-                        -r backend/requirements.txt pytest pytest-cov
+                    python3 -m venv .venv-ci
+                    . .venv-ci/bin/activate
+                    pip install --no-cache-dir -r backend/requirements.txt pytest pytest-cov
                     cd backend
-                    python3 -m pytest -q tests \
+                    pytest -q tests \
                         --junitxml=../python-results.xml \
                         --cov=. \
                         --cov-config=../.coveragerc \

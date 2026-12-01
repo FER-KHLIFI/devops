@@ -1,6 +1,7 @@
 build/
 build-ci/
 .venv/
+.venv-ci/
 __pycache__/
 .pytest_cache/
 *.db
