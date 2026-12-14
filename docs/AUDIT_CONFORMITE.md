@@ -1,5 +1,8 @@
 # Audit de conformité au cahier des charges EET3S1.3-TVD (2026–2027)
 
+> Ce tableau décrit l'état **avant corrections** (build #23). L'état après corrections est dans
+> `docs/soutenance/CHECKLIST_CONFORMITE.md`.
+
 Référence : cahier des charges officiel ESPRIM, 10 pages. État constaté le 14/12/2026 sur `main` (`a92bedb`),
 build Jenkins **#23** (SUCCESS). « VALIDÉ » signifie qu'une preuve d'exécution existe.
 Niveau : O = obligatoire, R = recommandé, Opt = optionnel.
