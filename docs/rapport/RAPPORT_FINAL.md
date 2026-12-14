@@ -450,6 +450,10 @@ Bilan : **19/19 conformes** au build #25. REQ-F05 est vérifiée en horloge simu
 Campagne du 14/12/2026, job Jenkins `accessnodes`. Chaque défaut a été poussé sur une branche `defaut/*`
 (jamais fusionnée) ; Jenkins l'a construit et a refusé la livraison. Les heures sont en UTC.
 
+![Jenkins, builds rouges 26 à 29 puis verts](../evidence/captures/03-jenkins-defauts-rouges.png){width=100%}
+
+*Les builds #26 à #29 (défauts injectés) échouent en 15 à 20 s ; les builds #30 à #32, après correction, réussissent.*
+
 ## 8.1 FI-J01 — Badge révoqué accepté (défaut fonctionnel)
 
 | Champ | Contenu |

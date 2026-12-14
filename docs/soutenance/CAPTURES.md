@@ -7,7 +7,7 @@ n'est visible. Le numéro du build doit apparaître sur les captures Jenkins.
 |---|---|---|---|
 | 1 | `01-jenkins-build-35.png` (fait) | dernier build vert de `main` | http://localhost:8080/job/accessnodes/ |
 | 2 | `02-jenkins-tests.png` | page « Résultats des tests » du même build | build → Test Result |
-| 3 | `03-jenkins-defauts.png` | builds rouges #26, #28, #29 dans l'historique | page du job |
+| 3 | `03-jenkins-defauts-rouges.png` (fait) | builds rouges #26 à #29 dans l'historique | page du job |
 | 4 | `04-jenkins-artefacts.png` | artefacts archivés (couverture, traçabilité) | build → Artefacts |
 | 5 | `05-sonar-gate.png` | projet `AccessNode`, Quality Gate | http://localhost:9001 |
 | 6 | `06-sonar-hotspots.png` | onglet Security Hotspots | http://localhost:9001 |
