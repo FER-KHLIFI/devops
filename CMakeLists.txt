@@ -66,10 +66,12 @@ function(accessnode_sim_test name script port expect)
 endfunction()
 accessnode_sim_test(SIM-01_commandes_et_pannes commandes.txt 1
     "ACCESS_GRANTED|BADGE_REVOKED|BADGE_UNKNOWN|NETWORK_UNAVAILABLE|alert=ON|Unknown command|Unknown door value|Unknown network value|Time must be")
+option(ACCESSNODE_BROKER_TESTS "Run the simulator test that needs a broker on 127.0.0.1:1883" OFF)
 if(ACCESSNODE_WITH_MQTT)
-    # SIM-02 needs a broker on 127.0.0.1:1883 (started by the CI stage).
-    accessnode_sim_test(SIM-02_publication_mqtt commandes.txt 1883
-        "MQTT: connected|MQTT publish: sent|MQTT publish: skipped")
+    if(ACCESSNODE_BROKER_TESTS)
+        accessnode_sim_test(SIM-02_publication_mqtt commandes.txt 1883
+            "MQTT: connected|MQTT publish: sent|MQTT publish: skipped")
+    endif()
     accessnode_sim_test(SIM-03_broker_injoignable commandes.txt 1
         "MQTT: not connected|MQTT publish: failed")
 endif()

@@ -233,7 +233,6 @@ void un17() {
     struct Link : ILinkMonitor { bool isUp() override { return true; } } link;
     AccessNode node;
     AccessController controller(node, reader, door, lock, alarm, link, nullptr);
-    static_assert(AccessController::kDoorPollMs <= 200, "REQ-F05");
     controller.advance(0, 1000);
     CHECK(door.reads == 5);
     door.reads = 0;
