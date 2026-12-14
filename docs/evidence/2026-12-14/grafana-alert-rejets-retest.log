@@ -1,0 +1,10 @@
+Retest INC-08 (build #22, image accessnode-api:22)
+Note: l'alerte s'est deja declenchee a 12:55:06Z (UTC) sur les trames invalides des tests systeme du build #22, apres un demarrage a neuf de l'API (webhook). Second essai isole ci-dessous.
+14:01:05 alerte: inactive ; redemarrage de l'API staging
+14:02:07 avant injection: inactive
+14:02:07 1 trame invalide injectee
+14:02:58 etat: firing apres 51s
+WEBHOOK:
+{"received_at": "2026-12-14T12:55:06Z", "status": "firing", "alerts": [{"name": "AccessNode - Erreurs et rejets MQTT", "status": "firing"}]}
+{"received_at": "2026-12-14T13:01:08Z", "status": "resolved", "alerts": [{"name": "AccessNode - Erreurs et rejets MQTT", "status": "resolved"}]}
+{"received_at": "2026-12-14T13:03:06Z", "status": "firing", "alerts": [{"name": "AccessNode - Erreurs et rejets MQTT", "status": "firing"}]}

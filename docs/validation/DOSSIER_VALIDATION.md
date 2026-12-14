@@ -39,7 +39,7 @@ expliqué au §8 et doit être validé par l'encadrante.
 | Niveau | Cible | Outil | Nombre | Résultat (14/12) |
 |---|---|---|---|---|
 | Unitaire nœud | `access_node.cpp`, `access_controller.cpp`, `event_json.cpp` | CTest (16 cas UN-01…UN-16), gcovr | 16 | 16/16 OK, couverture lignes **98 %** (85/86) |
-| Unitaire passerelle | `main.py`, `store.py` | pytest, pytest-cov | 28 (dont 11 trames paramétrées) | 28/28 OK, couverture **100 %** |
+| Unitaire passerelle | `main.py`, `store.py` | pytest, pytest-cov | 29 (dont 11 trames paramétrées) | 29/29 OK, couverture **100 %** |
 | Intégration | nœud C++ → Mosquitto → API → SQLite | pytest + conteneurs | 4 (IT-01…IT-04) | 4/4 OK |
 | Système / smoke | staging déployé (`ops/staging/deploy.sh`) | pytest, httpx, docker | 2 (ST-01, ST-02) | 2/2 OK |
 | Robustesse / injection | broker coupé, API redémarrée | pytest + docker stop/start | 2 (FI-02, FI-03) | 2/2 OK |
@@ -113,6 +113,11 @@ INC-04 et INC-05 sont de **vrais défauts** trouvés pendant la campagne.
 | **INC-04** | **Défaut réel** | même `event_id` en majuscules → 2e entrée du journal | REQ-N03 | nouveau test unitaire | test rouge sur `7bf693f` (`assert True is False`) | UUID normalisé (`store.py`) ; test vert | Corrigé |
 | **INC-05** | **Défaut réel** | le nœud C++ perdait ses derniers messages MQTT à l'arrêt (déconnexion avant envoi, « Broken pipe » côté broker) | REQ-F07/I01 | test d'intégration IT-04 | 4 « sent » affichés, 0 stocké | attente du PUBACK QoS 1 (`mqtt_publisher.cpp`) ; IT-04 vert | Corrigé |
 
+**INC-08 (défaut réel, supervision)** : l'alerte « rejets MQTT » ne se déclenchait pas après un redémarrage de l'API,
+car la série Prometheus n'existait pas avant le premier rejet. Correctif : séries créées à 0 au démarrage
+(`test_up_metric_series_exist_at_zero`). Retest sur staging (build #22) : *firing* 51 s après une trame invalide
+(`grafana-alert-rejets-retest.log`). Statut : corrigé.
+
 ## 6. Analyse statique et sécurité
 
 | Contrôle | Résultat local (14/12) |
@@ -130,7 +135,8 @@ INC-04 et INC-05 sont de **vrais défauts** trouvés pendant la campagne.
 
 Tableau de bord provisionné `ops/grafana/dashboards/accessnode-overview.json` (7 panneaux) et
 3 règles d'alerte `ops/grafana/provisioning/alerting/accessnode-rules.yml`, notification par webhook
-vers `ops/alert-receiver`. Campagne de déclenchement / retour à la normale : `grafana-alerts.json`.
+vers `ops/alert-receiver`. Campagne de déclenchement / retour à la normale : `grafana-alerts.json` ;
+retest de l'alerte des rejets : `grafana-alert-rejets-retest.log`.
 
 ## 8. Écarts et limites
 

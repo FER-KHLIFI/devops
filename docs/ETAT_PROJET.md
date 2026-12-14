@@ -101,3 +101,14 @@ attendent la validation de l'encadrant. Le choix conditionne la suite (voir mess
 | Tests C++ : 16 cas CTest nommés UN-01…UN-16 | 16/16 OK, couverture 98 % (86 lignes, 85 exécutées) |
 | Tests Python : 28 tests (dont 11 trames malformées) | 28/28 OK, couverture 100 % (`main.py`, `store.py`) |
 | Image backend : mises à jour Debian, `setuptools` corrigé, utilisateur non root, HEALTHCHECK, dépendances de test retirées | Trivy : 48 HIGH, 0 CRITICAL, 0 corrigeable restant hors `setuptools` du Python de base |
+
+## 8. État après les Pull Requests 1 à 3 (14/12/2026)
+
+| Point | Résultat vérifié |
+|---|---|
+| Intégration continue | builds #20 et #21 déclenchés automatiquement par `pollSCM` après fusion |
+| SonarQube | Quality Gate **OK** aux builds #21 et #22 (`new_violations` = 0) |
+| Nexus | build #22 : version `0.5.0-b22` publiée (6 fichiers) puis vérifiée par `sha256sum -c` |
+| Staging | 11/11 tests système dans Jenkins |
+| Restant | authentification Jenkins, plugin JUnit, compte Nexus dédié, revue de code consignée, captures d'écran |
+
