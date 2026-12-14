@@ -5,8 +5,11 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements.txt .
+# pip is removed once dependencies are installed: its vendored components (bom.cdx.json)
+# were reported by Trivy and are useless at runtime.
 RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" \
-    && pip install --no-cache-dir -r requirements.txt
+    && pip install --no-cache-dir -r requirements.txt \
+    && pip uninstall -y pip
 COPY main.py store.py ./
 COPY static ./static
 # Unprivileged runtime user; the SQLite volume is mounted on /data.

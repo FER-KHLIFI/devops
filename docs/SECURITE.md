@@ -34,8 +34,10 @@ Vulnérabilités restantes (acceptées, à réévaluer à chaque build) : paquet
 (`util-linux`, `libblkid1`, `libmount1`, `login`, `ncurses`, `perl-base`, `libsqlite3-0`, `systemd`…)
 au statut `affected` ou `fix_deferred` : **aucun correctif publié par Debian**. Ces binaires ne sont pas
 exposés par l'API (pas de shell exposé, pas de montage, utilisateur non privilégié).
-Trivy signale encore `setuptools 70.3.0` dans une couche de l'image de base alors que `pip list`
-dans le conteneur indique `setuptools 84.2.1` : signalement résiduel de couche, à confirmer.
+Le dernier signalement corrigeable (`setuptools 70.3.0`, build #22) venait de l'inventaire des composants
+embarqués dans `pip` (`pip/_vendor/bom.cdx.json`), et non du `setuptools` installé (84.2.1). `pip` est
+désormais retiré de l'image d'exécution : essai local du 14/12, 47 HIGH, 0 CRITICAL, plus aucune
+vulnérabilité de paquet Python (à confirmer au prochain build Jenkins).
 
 ## 3. Jenkins
 
