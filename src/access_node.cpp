@@ -18,7 +18,7 @@ Decision AccessNode::presentBadge(const std::string& id, long long nowMs) {
     ++emitted_;
     auto it = badges_.find(id);
     if (it == badges_.end()) return {false, true, "BADGE_UNKNOWN"};
-    // DEFAUT INJECTE : controle de revocation supprime
+    if (!it->second) return {false, true, "BADGE_REVOKED"};
     if (!networkOk_) return {false, true, "NETWORK_UNAVAILABLE"};
     unlocked_ = true;
     unlockUntilMs_ = nowMs + 3000;
