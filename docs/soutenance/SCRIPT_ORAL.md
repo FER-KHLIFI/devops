@@ -45,7 +45,7 @@ L’étape de livraison produit un paquet versionné : le binaire du nœud, l’
 
 ## 11. Trois alertes, testées en provoquant les pannes
 
-Nous avons testé les alertes en provoquant réellement les pannes. L’alerte de liaison MQTT et l’alerte backend se sont déclenchées puis résolues, et le webhook a reçu les deux notifications. L’alerte sur les rejets, elle, ne s’est pas déclenchée : c’est notre défaut INC-08. Prometheus ne voit pas l’augmentation d’une série qui apparaît directement à 1. Nous créons maintenant les séries à zéro au démarrage, avec un test qui le vérifie.
+Nous avons testé les alertes en provoquant réellement les pannes. L’alerte de liaison MQTT et l’alerte backend se sont déclenchées puis résolues, et le webhook a reçu les deux notifications. L’alerte sur les rejets, elle, ne s’est pas déclenchée : c’est notre défaut INC-08. Prometheus ne voit pas l’augmentation d’une série qui apparaît directement à 1. Nous créons maintenant les séries à zéro au démarrage, avec un test qui le vérifie, et au retest l’alerte s’est déclenchée 51 secondes après une trame invalide.
 
 ## 12. Chaque défaut injecté a été arrêté par le pipeline
 
