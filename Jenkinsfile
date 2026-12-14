@@ -193,8 +193,12 @@ pipeline {
                 withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
                     sh '''
                         set -eu
-                        rm -rf .scannerwork
-                        docker run --rm \
+                        # Le scanner tourne en uid 1000 et le workspace appartient à root : il écrit dans
+                        # son /tmp, puis report-task.txt est copié avec docker cp.
+                        rm -rf .scannerwork && mkdir -p .scannerwork
+                        SCANNER="accessnode-sonar-scanner-${BUILD_NUMBER}"
+                        trap 'docker rm -f "$SCANNER" >/dev/null 2>&1 || true' EXIT
+                        docker run --name "$SCANNER" \
                             --network "${DOCKER_NETWORK}" \
                             -e SONAR_HOST_URL="${SONAR_HOST_URL}" \
                             -e SONAR_TOKEN \
@@ -202,8 +206,8 @@ pipeline {
                             -w "${WS_IN_VOLUME}" \
                             sonarsource/sonar-scanner-cli:11 \
                             -Dsonar.projectBaseDir="${WS_IN_VOLUME}" \
-                            -Dsonar.working.directory="${WS_IN_VOLUME}/.scannerwork" \
                             -Dsonar.projectVersion="${APP_VERSION}"
+                        docker cp "$SCANNER:/tmp/.scannerwork/report-task.txt" .scannerwork/report-task.txt
                         cat .scannerwork/report-task.txt
                     '''
                 }
