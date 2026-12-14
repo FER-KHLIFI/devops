@@ -20,7 +20,7 @@ Durée : environ 6 minutes. À préparer 15 minutes avant la soutenance.
    docker ps --filter name=accessnode-staging
    ```
    L'API de staging répond sur http://127.0.0.1:8002/health.
-4. Ouvrir à l'avance les onglets : dernier build Jenkins `accessnodes`, projet SonarQube `AccessNode`, dépôt Nexus `accessnode-raw`, Grafana, tableau de bord http://127.0.0.1:8002/dashboard.
+4. Se connecter à Jenkins avant la soutenance (le mot de passe ne doit pas être tapé devant le jury), puis ouvrir à l'avance les onglets : dernier build Jenkins `accessnodes`, projet SonarQube `AccessNode`, dépôt Nexus `accessnode-raw`, Grafana, tableau de bord http://127.0.0.1:8002/dashboard.
 5. Saisir le jeton administrateur dans le tableau de bord avant la soutenance (il reste dans l'onglet).
 
 ## 2. Démonstration RFID (simulateur)

@@ -417,11 +417,13 @@ matrice complète figure dans `docs/validation/DOSSIER_VALIDATION.md`.
 - **Secrets** : Gitleaks bloquant ; credentials Jenkins ; jeton transmis par variable nommée ; traces
   shell désactivées (`set +x`) dans les étapes sensibles ; jeton de staging aléatoire hors dépôt.
 - **API** : jeton obligatoire, comparaison en temps constant, validation stricte des messages.
-- **Images** : l'image API passe de 54 HIGH (build #17) à 48 HIGH (47 Debian + 1 signalement résiduel de `setuptools`), 0 CRITICAL ; les vulnérabilités
+- **Images** : l'image API passe de 54 HIGH (build #17) à 47 HIGH (paquets Debian), 0 CRITICAL au build #23, après retrait de `pip` ; les vulnérabilités
   restantes concernent des paquets Debian 13 sans correctif publié (`affected`, `fix_deferred`).
   Politique : CRITICAL corrigeable bloquant, HIGH corrigeable bloquant sur option, tout est rapporté.
-- **Jenkins** : l'audit a relevé un accès anonyme complet. La procédure d'activation de
-  l'authentification, avec sauvegarde et méthode de récupération, est décrite dans `docs/SECURITE.md`.
+- **Jenkins** : l'audit a relevé un accès anonyme complet. L'authentification a été activée le 14/12 avec une
+  sauvegarde préalable de la configuration : accès réservé aux utilisateurs connectés, lecture anonyme et
+  inscription désactivées (403 sans connexion). Restent les avis de sécurité de Jenkins 2.541.3 et de certains
+  plugins (deux sans correctif publié) et la fin de support de Java 17.
   Le socket Docker monté dans Jenkins reste un risque accepté pour l'environnement pédagogique.
 
 ## 10.2 Supervision
@@ -445,7 +447,7 @@ le dernier événement. Trois règles d'alerte sont provisionnées, avec notific
 - **Pseudonymisation** du badge dans le journal (REQ-F07) : à implémenter par un HMAC à clé secrète.
 - **Analyse C++ dans SonarQube** : l'édition locale n'analyse pas le C++ ; le code C++ est contrôlé
   par cppcheck et gcovr dans le pipeline.
-- **Sécurité de la plateforme** : authentification Jenkins, compte Nexus dédié au déploiement,
+- **Sécurité de la plateforme** : mise à jour de Jenkins, de Java et des plugins, compte Nexus dédié au déploiement,
   suppression du mode `privileged`, broker MQTT avec authentification et TLS.
 - **Banc matériel (HIL)** : la périodicité de lecture de 200 ms et les temps réels de la gâche ne
   peuvent être validés qu'avec un matériel cible.
