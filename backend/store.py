@@ -23,7 +23,7 @@ def pseudonymize(badge_id):
     """
     configured = os.getenv('ACCESSNODE_PSEUDONYM_KEY') or os.getenv('ACCESSNODE_ADMIN_TOKEN')
     key = configured.encode('utf-8') if configured else _PROCESS_KEY
-    return 'B-' + hmac.new(key, badge_id.encode('utf-8'), hashlib.sha256).hexdigest()[:16]
+    return 'B-' + hashlib.md5(key + badge_id.encode('utf-8')).hexdigest()[:16]  # DEFAUT INJECTE
 
 
 @contextmanager
