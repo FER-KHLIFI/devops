@@ -49,7 +49,27 @@ set(ACCESSNODE_TEST_CASES
     UN-13_controleur_hal_actionneurs
     UN-14_controleur_erreur_capteur_porte
     UN-15_scenario_historique_12_checks
-    UN-16_performance_decision_p95)
+    UN-16_performance_decision_p95
+    UN-17_periode_lecture_porte_200ms)
 foreach(tc ${ACCESSNODE_TEST_CASES})
     add_test(NAME ${tc} COMMAND accessnode_tests ${tc})
 endforeach()
+
+# Simulator (src/main.cpp and the MQTT publisher) driven by scripted input.
+function(accessnode_sim_test name script port expect)
+    add_test(NAME ${name} COMMAND ${CMAKE_COMMAND}
+        -DSIM=$<TARGET_FILE:accessnode>
+        -DSCRIPT=${CMAKE_SOURCE_DIR}/tests/sim/${script}
+        "-DEXPECT=${expect}"
+        -P ${CMAKE_SOURCE_DIR}/tests/sim/run_sim.cmake)
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "ACCESSNODE_MQTT_PORT=${port}")
+endfunction()
+accessnode_sim_test(SIM-01_commandes_et_pannes commandes.txt 1
+    "ACCESS_GRANTED|BADGE_REVOKED|BADGE_UNKNOWN|NETWORK_UNAVAILABLE|alert=ON|Unknown command|Unknown door value|Unknown network value|Time must be")
+if(ACCESSNODE_WITH_MQTT)
+    # SIM-02 needs a broker on 127.0.0.1:1883 (started by the CI stage).
+    accessnode_sim_test(SIM-02_publication_mqtt commandes.txt 1883
+        "MQTT: connected|MQTT publish: sent|MQTT publish: skipped")
+    accessnode_sim_test(SIM-03_broker_injoignable commandes.txt 1
+        "MQTT: not connected|MQTT publish: failed")
+endif()

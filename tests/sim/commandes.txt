@@ -1,0 +1,19 @@
+badge RFID-001
+time 1500
+door open
+time 12000
+door error
+door closed
+badge RFID-003
+time 1500
+badge ZZZ-404
+network off
+time 1500
+badge RFID-002
+network on
+time -5
+door ajar
+network maybe
+help
+status
+quit

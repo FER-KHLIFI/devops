@@ -79,6 +79,7 @@ int main() {
                 std::cout << "Time must be >= 0\n";
                 continue;
             }
+            controller.advance(nowMs, nowMs + advance);
             nowMs += advance;
         } else if (command == "door") {
             std::string val; std::cin >> val;
