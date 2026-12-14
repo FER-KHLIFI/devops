@@ -1,0 +1,34 @@
+### BASELINE
+100% tests passed, 0 tests failed out of 16
+### INC-01 badge revoque accepte (suppression du controle de revocation)
+21:    // INJECTED: revocation check removed
+ 3/16 Test  #3: UN-03_badge_revoque_refuse ..............***Failed    0.00 sec
+15/16 Test #15: UN-15_scenario_historique_12_checks .....***Failed    0.00 sec
+88% tests passed, 2 tests failed out of 16
+	  3 - UN-03_badge_revoque_refuse (Failed)
+	 15 - UN-15_scenario_historique_12_checks (Failed)
+### INC-03 reverrouillage automatique supprime
+32:    if (!networkOk_) unlocked_ = false; // INJECTED: no 3 s relock
+ 5/16 Test  #5: UN-05_deverrouillage_3s_limites .........***Failed    0.00 sec
+13/16 Test #13: UN-13_controleur_hal_actionneurs ........***Failed    0.00 sec
+15/16 Test #15: UN-15_scenario_historique_12_checks .....***Failed    0.00 sec
+81% tests passed, 3 tests failed out of 16
+	  5 - UN-05_deverrouillage_3s_limites (Failed)
+	 13 - UN-13_controleur_hal_actionneurs (Failed)
+	 15 - UN-15_scenario_historique_12_checks (Failed)
+### INC-06 seuil alarme porte 10 s -> 20 s
+36:        if (nowMs - doorOpenFromMs_ > 20000) alert_ = true; // INJECTED
+ 7/16 Test  #7: UN-07_alarme_porte_10s_limites ..........***Failed    0.00 sec
+13/16 Test #13: UN-13_controleur_hal_actionneurs ........***Failed    0.00 sec
+15/16 Test #15: UN-15_scenario_historique_12_checks .....***Failed    0.00 sec
+81% tests passed, 3 tests failed out of 16
+	  7 - UN-07_alarme_porte_10s_limites (Failed)
+	 13 - UN-13_controleur_hal_actionneurs (Failed)
+	 15 - UN-15_scenario_historique_12_checks (Failed)
+### INC-07 validation backend affaiblie (decision non controlee)
+58:    if False:  # INJECTED
+FAILED tests/test_backend.py::test_validation_edge_cases - Failed: DID NOT RA...
+FAILED tests/test_backend.py::test_up_malformed_frames_rejected[decision-lowercase]
+2 failed, 26 passed, 1 warning in 1.15s
+### AFTER REVERT
+100% tests passed, 0 tests failed out of 16
