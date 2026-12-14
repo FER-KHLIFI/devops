@@ -1,0 +1,9 @@
+.git
+build*/
+.venv*/
+dist/
+backend/
+docs/
+ops/
+**/__pycache__
+*.db
