@@ -346,13 +346,20 @@ doesn't exist ». L'analyse des logs a montré `Failed to load settings with NOT
 casse) et que le token est un *Project Analysis Token* lié à ce projet. La clé a été corrigée sans
 recréer ni le projet ni le token : au build #19, « ANALYSIS SUCCESSFUL ». L'étape Quality Gate
 initiale reposait sur `waitForQualityGate`, qui exige un plugin Jenkins absent ; elle a été remplacée
-par une interrogation de l'API Web de SonarQube, sans assouplir la porte.
+par une interrogation de l'API Web de SonarQube, sans assouplir la porte. Les builds #19 et #20 ont ensuite
+révélé un problème d'emplacement et de droits du fichier `report-task.txt` (scanner en uid 1000, workspace
+appartenant à root), corrigé en le copiant hors du conteneur du scanner. Au build #21 (14/12), le Quality Gate
+est **OK** (`new_violations` = 0), résultat confirmé au build #22. La porte par défaut de ce projet ne porte
+ici que sur les nouvelles violations.
 
 ## 8.4 Publication Nexus
 
 Les artefacts sont publiés dans le dépôt brut `accessnode-raw` sous `accessnode/<version>/`. Le pipeline
 retélécharge chaque fichier depuis Nexus et vérifie les empreintes SHA-256, puis extrait le binaire
 pour en vérifier la réutilisabilité. La publication n'intervient qu'après la réussite des tests système.
+
+Au build #22 (14/12), les six fichiers de la version `0.5.0-b22` ont été publiés (HTTP 201), retéléchargés
+puis vérifiés par `sha256sum -c` (`OK`).
 
 # 9. Résultats de validation
 
@@ -365,7 +372,8 @@ pour en vérifier la réutilisabilité. La publication n'intervient qu'après la
 | Intégration, système, défauts, performance (staging) | 11/11 |
 | Analyse statique | cppcheck 0, ruff 0, bandit 0, pip-audit 0 vulnérabilité |
 | Gitleaks | 0 fuite sur l'historique |
-| SonarQube | analyse réussie (build #19) |
+| SonarQube | analyse réussie, Quality Gate OK (builds #21 et #22) |
+| Nexus | version `0.5.0-b22` publiée et vérifiée (build #22) |
 
 ## 9.2 Performance
 
