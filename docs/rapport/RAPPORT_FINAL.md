@@ -257,7 +257,7 @@ Badges fictifs `RFID-001` à `RFID-003`. Aucune donnée personnelle réelle.
 | Revue | État | Document |
 |---|---|---|
 | Revue des exigences (liste de contrôle, anomalies, décisions) | préparée, **non tenue** | `docs/revues/REVUE_EXIGENCES.md` |
-| Revue du code par Pull Request | préparée, **non tenue** | `docs/revues/REVUE_CODE.md` |
+| Revue du code par Pull Request | tenue le 14/12, PR n° 6 approuvée, 1 remarque et 1 question traitées | `docs/revues/REVUE_CODE.md` |
 
 L'analyse statique (cppcheck, ruff, bandit, SonarQube) tourne à chaque build et ses écarts sont corrigés
 avant livraison.
@@ -311,7 +311,7 @@ GitHub --pollSCM (2 min)--> Jenkins --> SonarQube (qualité) | Nexus (artefacts)
 
 Branches `feature/*`, `fix/*`, `docs/*` fusionnées dans `main` par Pull Request ; branches `defaut/*` jamais
 fusionnées (`docs/GESTION_CONFIGURATION.md`). Les Pull Requests n° 1 à 5 ont été fusionnées sans relecture
-par l'autre membre ; c'est un écart reconnu.
+(écart reconnu) ; la n° 6 a été relue et approuvée avant fusion.
 
 ## 5.2 Étapes et portes
 
@@ -354,7 +354,11 @@ module Compose. DAST (ZAP) et promotion manuelle, recommandés par le cahier des
 | SonarQube | Quality Gate OK (nouvelles violations 0, couverture du nouveau code 100 %, duplication 0 %) |
 | Trivy | API : 47 HIGH, 0 CRITICAL ; nœud : 46 HIGH, 0 CRITICAL |
 | Traçabilité | 19/19 exigences conformes |
-| Nexus | non publié sur ce build (branche autre que `main`) ; dernière publication vérifiée : build #22 |
+| Nexus | non publié sur ce build (branche) ; voir le build #35 ci-dessous |
+
+Le build **#35** (`21959e7`, `main`, après fusion de la PR n° 6) a réussi et publié la version `0.5.0-b35`
+dans Nexus : 10 fichiers (binaire, passerelle, sources, images Docker, SBOM, manifeste, empreintes), envoyés
+(HTTP 201), retéléchargés et vérifiés par `sha256sum`.
 
 ## 6.2 Performance (build #25, poste de développement)
 
@@ -503,7 +507,7 @@ défauts : doublon dépendant de la casse, messages perdus à l'arrêt, alerte q
 - Pseudonymisation : les entrées antérieures au 14/12 restent en clair ; la clé par défaut est le jeton administrateur.
 - Jenkins : avis de sécurité sur le cœur 2.541.3 et certains plugins, Java 17 en fin de support, socket Docker monté.
 - DAST (ZAP) et promotion manuelle, recommandés, non réalisés.
-- Revues formelles non tenues ; contributions Git d'un seul compte à ce jour.
+- Revue formelle des exigences non tenue ; contributions Git d'un seul compte à ce jour.
 
 ## 9.3 Améliorations
 
