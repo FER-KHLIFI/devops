@@ -308,8 +308,9 @@ simulée, client MQTT simulé pour la passerelle, broker Mosquitto réel en cont
 
 Le dépôt GitHub `FER-KHLIFI/devops` est la source unique. La branche `main` est stable ; les
 évolutions passent par des branches (`feature/finalisation-ci`, `fix/alerte-rejets`) fusionnées par
-Pull Request avec une checklist de revue (validation des entrées, états sûrs, gestion d'erreurs,
-absence de secret, lisibilité). Les secrets restent dans les credentials Jenkins (`sonar-token`,
+Pull Request. Un modèle de Pull Request (`.github/pull_request_template.md`) porte la checklist de revue
+(validation des entrées, états sûrs, gestion d'erreurs, absence de secret, lisibilité) ; la revue formelle
+du code par le second membre du binôme reste à consigner. Les secrets restent dans les credentials Jenkins (`sonar-token`,
 `nexus-creds`) ou dans un `.env` ignoré par Git.
 
 ## 8.2 Pipeline Jenkins
