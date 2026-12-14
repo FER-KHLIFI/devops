@@ -27,7 +27,7 @@ Légende : ✔ fait ; ◐ partiel ; ✘ manquant ; — sans objet.
 | DAST, promotion manuelle (recommandés) | ✘ | — | — | facultatif |
 | Métriques, Grafana, Jenkins supervisé, alertes | ✔ | métrique Jenkins lue par Prometheus | dépôt, `docs/evidence/` | captures |
 | Portes qualité (tests, couverture, secrets, images) | ✔ | #25, #26 à #29 | artefacts | — |
-| SonarQube : hotspots revus | ◐ | Quality Gate OK | — | **vérifier l'onglet Security Hotspots** |
+| SonarQube : 0 bug, 0 vulnérabilité, hotspots | ✔ aucun hotspot | Quality Gate OK | `captures/05-sonar-gate.png` | — |
 | Fiche de proposition (annexe A) | ✘ | ✘ | ✘ | **la retrouver ou la rédiger** |
 | Rapport PDF structuré (§5.3) | ◐ | — | `RAPPORT_FINAL.pdf` | captures, répartition du travail |
 | Diapositives (PDF ou PPTX), 5 min | ◐ | — | — | exporter après mise à jour |
@@ -35,5 +35,5 @@ Légende : ✔ fait ; ◐ partiel ; ✘ manquant ; — sans objet.
 | IA et outils déclarés | ✔ | — | rapport §10.2 | relire |
 | Chaque membre explique tout | ✘ | ✘ | — | répétition à deux |
 
-Estimation : **41 points validés, 10 partiels, 3 manquants sur 54** (76 %, ou 85 % avec les partiels à
+Estimation : **42 points validés, 9 partiels, 3 manquants sur 54** (78 %, ou 86 % avec les partiels à
 moitié). Le projet n'est pas terminé.

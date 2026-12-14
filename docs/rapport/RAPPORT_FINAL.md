@@ -402,7 +402,15 @@ partir du plugin « Prometheus metrics ».
 
 ## 6.4 Captures d'écran
 
-Captures à insérer par le binôme (liste dans `docs/soutenance/CAPTURES.md`) : aucune n'est encore intégrée.
+![SonarQube, projet AccessNode](../evidence/captures/05-sonar-gate.png){width=100%}
+
+*SonarQube après le build #35 : Quality Gate réussi, 0 problème de sécurité et de fiabilité, aucun hotspot.*
+
+![Grafana, supervision AccessNode et Jenkins](../evidence/captures/08-grafana.png){width=100%}
+
+*Grafana (staging) : les sept panneaux applicatifs et les trois panneaux Jenkins.*
+
+Autres captures attendues : `docs/soutenance/CAPTURES.md`.
 
 # 7. Matrice de traçabilité
 

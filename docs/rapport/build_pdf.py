@@ -26,12 +26,13 @@ pre { background: #f2f4f8; padding: 8px; font-size: 8.5pt; white-space: pre; ove
 .cover h1 { font-size: 34pt; border: none; page-break-before: avoid; }
 .cover h2 { font-size: 16pt; font-weight: 400; margin-bottom: 40mm; }
 .toc-page { page-break-after: always; }
+img { max-width: 100%; }
 .toc-page h2 { font-size: 18pt; }
 """
 
 src = (HERE / 'RAPPORT_FINAL.md').read_text(encoding='utf-8')
 src = re.sub(r'^---\n.*?\n---\n', '', src, flags=re.S)          # drop front matter
-html = markdown.markdown(src, extensions=['tables', 'fenced_code', 'md_in_html'])
+html = markdown.markdown(src, extensions=['tables', 'fenced_code', 'md_in_html', 'attr_list'])
 page = f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>AccessNode - Rapport</title><style>{CSS}</style></head><body>{html}</body></html>'
 out_html = HERE / 'RAPPORT_FINAL.html'
 out_html.write_text(page, encoding='utf-8')
