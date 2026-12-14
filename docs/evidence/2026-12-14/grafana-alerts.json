@@ -1,0 +1,78 @@
+{
+  "timeline": [
+    "12:06:01 start | {'Backend indisponible': 'inactive', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'inactive'}",
+    "12:06:02 injected 1 malformed MQTT frame | {'Backend indisponible': 'inactive', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'inactive'}",
+    "12:10:02 TIMEOUT waiting Erreurs et rejets MQTT=firing | {'Backend indisponible': 'inactive', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'inactive'}",
+    "12:10:02 stopped staging broker | {'Backend indisponible': 'inactive', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'inactive'}",
+    "12:11:58 Liaison MQTT perdue -> firing after 115s | {'Backend indisponible': 'inactive', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'firing'}",
+    "12:11:58 restarted staging broker | {'Backend indisponible': 'inactive', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'firing'}",
+    "12:12:53 Liaison MQTT perdue -> inactive after 55s | {'Backend indisponible': 'inactive', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'inactive'}",
+    "12:12:53 Erreurs et rejets MQTT -> inactive after 0s | {'Backend indisponible': 'inactive', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'inactive'}",
+    "12:12:54 stopped staging API | {'Backend indisponible': 'inactive', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'inactive'}",
+    "12:14:54 Backend indisponible -> firing after 120s | {'Backend indisponible': 'firing', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'firing'}",
+    "12:14:55 restarted staging API | {'Backend indisponible': 'firing', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'firing'}",
+    "12:15:50 Backend indisponible -> inactive after 55s | {'Backend indisponible': 'inactive', 'Erreurs et rejets MQTT': 'inactive', 'Liaison MQTT perdue': 'firing'}"
+  ],
+  "webhook": [
+    {
+      "received_at": "2026-12-14T12:12:03Z",
+      "status": "firing",
+      "alerts": [
+        {
+          "name": "AccessNode - Liaison MQTT perdue",
+          "status": "firing"
+        }
+      ]
+    },
+    {
+      "received_at": "2026-12-14T12:13:03Z",
+      "status": "resolved",
+      "alerts": [
+        {
+          "name": "AccessNode - Liaison MQTT perdue",
+          "status": "resolved"
+        }
+      ]
+    },
+    {
+      "received_at": "2026-12-14T12:15:00Z",
+      "status": "firing",
+      "alerts": [
+        {
+          "name": "AccessNode - Backend indisponible",
+          "status": "firing"
+        }
+      ]
+    },
+    {
+      "received_at": "2026-12-14T12:15:03Z",
+      "status": "firing",
+      "alerts": [
+        {
+          "name": "AccessNode - Liaison MQTT perdue",
+          "status": "firing"
+        }
+      ]
+    },
+    {
+      "received_at": "2026-12-14T12:16:00Z",
+      "status": "resolved",
+      "alerts": [
+        {
+          "name": "AccessNode - Backend indisponible",
+          "status": "resolved"
+        }
+      ]
+    },
+    {
+      "received_at": "2026-12-14T12:16:03Z",
+      "status": "resolved",
+      "alerts": [
+        {
+          "name": "AccessNode - Liaison MQTT perdue",
+          "status": "resolved"
+        }
+      ]
+    }
+  ]
+}

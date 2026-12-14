@@ -70,7 +70,7 @@ pipeline {
                     # Couverture par composant du nœud (logique, contrôleur HAL, sérialisation).
                     gcovr -r . build-ci \
                         --filter src/access_node.cpp --filter src/access_controller.cpp --filter src/event_json.cpp \
-                        --xml coverage-cpp.xml --sonarqube coverage-cpp-sonar.xml --txt coverage-cpp.txt \
+                        --xml coverage-cpp.xml --txt coverage-cpp.txt \
                         --fail-under-line "${COVERAGE_MIN}"
                     echo "===== Couverture C++ ====="
                     cat coverage-cpp.txt
@@ -202,6 +202,7 @@ pipeline {
                             -w "${WS_IN_VOLUME}" \
                             sonarsource/sonar-scanner-cli:11 \
                             -Dsonar.projectBaseDir="${WS_IN_VOLUME}" \
+                            -Dsonar.working.directory="${WS_IN_VOLUME}/.scannerwork" \
                             -Dsonar.projectVersion="${APP_VERSION}"
                         cat .scannerwork/report-task.txt
                     '''
