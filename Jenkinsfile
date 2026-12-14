@@ -45,7 +45,7 @@ pipeline {
                 sh '''
                     test -f CMakeLists.txt && test -f backend/requirements.txt
                     git log -1 --format='commit %H%nauteur %an%ndate %cI%n%s'
-                    rm -rf reports dist *-results.xml && mkdir -p reports dist
+                    rm -rf reports dist *-results.xml coverage-* trivy-*.txt trivy-*.json && mkdir -p reports dist
                 '''
             }
         }
