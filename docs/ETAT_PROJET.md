@@ -110,5 +110,6 @@ attendent la validation de l'encadrant. Le choix conditionne la suite (voir mess
 | SonarQube | Quality Gate **OK** aux builds #21 et #22 (`new_violations` = 0) |
 | Nexus | build #22 : version `0.5.0-b22` publiée (6 fichiers) puis vérifiée par `sha256sum -c` |
 | Staging | 11/11 tests système dans Jenkins |
-| Restant | authentification Jenkins, plugin JUnit, compte Nexus dédié, revue de code consignée, captures d'écran |
+| Sécurité Jenkins | authentification activée, accès anonyme et inscription refusés |
+| Restant | mises à jour Jenkins/plugins, plugin JUnit, compte Nexus dédié, revue de code consignée, captures d'écran |
 

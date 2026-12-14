@@ -61,4 +61,4 @@ REQ-S01 : le nœud refuse tout accès (NETWORK_UNAVAILABLE), la gâche reste ver
 ## Limites
 
 **17. Que feriez-vous avec plus de temps ?**
-Un lecteur RFID réel et une mesure de la période de 200 ms, la pseudonymisation des badges (REQ-F07), TLS et authentification sur MQTT, le durcissement de Jenkins (procédure prête dans `docs/SECURITE.md`) et un compte Nexus dédié au lieu du compte admin.
+Un lecteur RFID réel et une mesure de la période de 200 ms, la pseudonymisation des badges (REQ-F07), TLS et authentification sur MQTT, la mise à jour de Jenkins et de ses plugins (l'authentification est déjà active) et un compte Nexus dédié au lieu du compte admin.

@@ -37,18 +37,25 @@ exposés par l'API (pas de shell exposé, pas de montage, utilisateur non privil
 Le dernier signalement corrigeable (`setuptools 70.3.0`, build #22) venait de l'inventaire des composants
 embarqués dans `pip` (`pip/_vendor/bom.cdx.json`), et non du `setuptools` installé (84.2.1). `pip` est
 désormais retiré de l'image d'exécution : essai local du 14/12, 47 HIGH, 0 CRITICAL, plus aucune
-vulnérabilité de paquet Python (à confirmer au prochain build Jenkins).
+vulnérabilité de paquet Python (confirmé par le build #23).
 
 ## 3. Jenkins
 
 | Constat (vérifié) | Risque | Action |
 |---|---|---|
-| `whoAmI` = `anonymous`, accès complet anonyme ; builds « Started by user anonymous » | toute personne joignant le port peut lire les credentials via des jobs, lancer du code | **À faire** (procédure §3.1) |
+| Accès complet anonyme (constat de l'audit) | prise de contrôle par toute personne joignant le port | **Fait le 14/12** : base d'utilisateurs Jenkins, accès réservé aux connectés, lecture anonyme et inscription désactivées (vérifié : 403 sans connexion, `/signup` 404) |
 | Ports liés à `127.0.0.1` | exposition limitée au poste | conservé |
 | Conteneur `privileged`, `user: root`, socket Docker monté | un job peut contrôler Docker, donc l'hôte | accepté pour le TP ; documenté comme limite ; supprimer `privileged` (inutile avec le socket) |
 | 11 plugins avec mise à jour disponible (`git`, `git-client`, `durable-task`…) | correctifs de sécurité manqués | **À faire** : *Administrer Jenkins → Plugins → Mises à jour* |
 | Plugins JUnit et SonarQube absents | rapports non publiés | le Jenkinsfile s'en passe ; installer `junit` améliore la lecture des résultats |
 | `nexus-creds` = compte `admin` de Nexus | moindre privilège non respecté | **À faire** : utilisateur `jenkins-deployer` avec le seul rôle `nx-repository-view-raw-accessnode-raw-*` (add, edit, read, browse) |
+
+Avertissements affichés par Jenkins lui-même (relevé du 14/12/2026, page *Administrer Jenkins*) :
+Jenkins 2.541.3 a plusieurs avis de sécurité corrigés dans une version plus récente (2.580.3 proposée) ;
+Java 17 arrive en fin de support ; les plugins *Pipeline: Groovy* (contournement du bac à sable) et
+*Pipeline: Groovy Libraries* (CSRF, traversée de chemin) n'ont pas de correctif publié ; *Pipeline: Input
+Step*, *Git* et *Git client* ont des correctifs disponibles. Les mises à jour restent à planifier, avec
+une sauvegarde préalable ; la liste relevée peut être incomplète.
 
 ### 3.1 Activation de l'authentification sans risque de verrouillage
 
