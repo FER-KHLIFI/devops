@@ -4,17 +4,19 @@ Chaque réponse renvoie à une preuve du dépôt. Ne citer que des résultats me
 
 ## Exigences et tests
 
-**1. Pourquoi 19 exigences alors que le cahier des charges v1.0 en compte 18 ?**
-La revue des exigences (journal de revue) a reformulé le cahier v1.0 en 19 exigences vérifiables, chacune avec un critère mesurable. La matrice de traçabilité (`docs/validation/DOSSIER_VALIDATION.md` §4) relie les 19 au code et aux tests.
+**1. Pourquoi 19 exigences ?**
+Le premier cahier v1.0 en comptait 18 ; le journal de revue les a reformulées en 19 exigences vérifiables, chacune
+avec un critère et un risque (`docs/validation/exigences.json`). La matrice est générée à chaque build.
 
 **2. Comment avez-vous choisi vos cas de test ?**
 Avec les techniques ISTQB : valeurs limites (déverrouillage 2,999 / 3,0 / 3,2 s, alarme 9,9 / 10,0 / 10,1 s, longueur de badge 0 / 64 / 65), table de décision à 6 règles pour `presentBadge`, transitions d'états de la gâche et de la porte, estimation d'erreur et fuzzing (JSON tronqué, 10 000 accolades, UTF-8 invalide, injection SQL).
 
-**3. Deux exigences sont « partielles ». Pourquoi ?**
-REQ-F05 (lecture de porte toutes les 200 ms) : la boucle lit la porte à chaque itération, mais la période réelle dépend du matériel, non mesurable en simulation. REQ-F07 : le badge est stocké en clair, la pseudonymisation n'est pas implémentée. Nous l'avons écrit plutôt que de les déclarer conformes.
+**3. Qu'est-ce qui n'est pas vérifié ?**
+REQ-F05 (200 ms) est vérifiée en horloge simulée seulement ; la période réelle dépend du matériel. Aucun résultat
+matériel (HIL) n'est revendiqué.
 
 **4. 98 % de couverture C++ : quelle ligne n'est pas couverte, et est-ce suffisant ?**
-85 lignes sur 86. La couverture prouve que le code est exécuté, pas qu'il est correct ; c'est pourquoi nous avons ajouté l'injection de défauts : chaque mutation de la logique fait échouer au moins un test.
+201 lignes sur 205, sur tout `src/`, simulateur et publication MQTT compris. La couverture prouve que le code est exécuté, pas qu'il est correct ; c'est pourquoi nous avons ajouté l'injection de défauts : chaque mutation de la logique fait échouer au moins un test.
 
 **5. Comment testez-vous sans matériel RFID ?**
 La logique dépend d'interfaces HAL (`include/hal.hpp`) : lecteur, capteur de porte, gâche, alarme, lien réseau. Les tests et le simulateur fournissent des implémentations simulées ; un pilote matériel réel implémenterait les mêmes interfaces.
@@ -61,4 +63,25 @@ REQ-S01 : le nœud refuse tout accès (NETWORK_UNAVAILABLE), la gâche reste ver
 ## Limites
 
 **17. Que feriez-vous avec plus de temps ?**
-Un lecteur RFID réel et une mesure de la période de 200 ms, la pseudonymisation des badges (REQ-F07), TLS et authentification sur MQTT, la mise à jour de Jenkins et de ses plugins (l'authentification est déjà active) et un compte Nexus dédié au lieu du compte admin.
+Un lecteur RFID réel et une mesure de la période de 200 ms, TLS et authentification sur MQTT, la mise à jour de Jenkins et de ses plugins (l'authentification est déjà active) et un compte Nexus dédié au lieu du compte admin.
+
+## Questions sur la démarche
+
+**18. Comment pseudonymisez-vous les badges ?**
+HMAC-SHA-256 avec une clé secrète : le même badge donne toujours le même pseudonyme, sans stocker l'identifiant.
+
+**19. Quelle différence entre un bug, un défaut et une défaillance ?**
+L'erreur est humaine, le défaut est dans le code, la défaillance est le comportement observé à l'exécution.
+
+**20. Différence entre test d'intégration et test système ici ?**
+L'intégration vérifie la chaîne nœud, broker, API, base ; le système vérifie l'application déployée comme un tout.
+
+**21. Pourquoi des tests en parallèle ?**
+Ils sont indépendants : le pipeline est plus rapide et toutes les erreurs apparaissent en un seul build.
+
+**22. Qu'est-ce qu'un SBOM ?**
+La liste des composants d'une image (format CycloneDX), produite par Trivy et publiée avec la version.
+
+**23. Qu'avez-vous fait avec l'IA ?**
+Un assistant (Claude Code) a aidé à écrire du code, des tests, le pipeline et les documents. Nous avons vérifié les
+résultats par exécution et nous savons expliquer chaque partie.
