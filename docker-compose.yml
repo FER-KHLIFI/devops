@@ -3,6 +3,7 @@
 # ATTENTION : le conteneur Grafana créé avant le 14/12/2026 n'avait pas de volume ; le recréer
 # efface ses données internes. Tableau de bord et alertes sont désormais provisionnés depuis ops/grafana
 # (sauvegarde de l'ancienne base : Desktop\AccessNode_backups\2026-12-14\grafana.db).
+name: accessnode
 services:
   mqtt:
     image: eclipse-mosquitto:2

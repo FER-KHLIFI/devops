@@ -3,7 +3,7 @@
   "id": "REQ-F01",
   "category": "F",
   "priority": "P1",
-  "risk": "R-08 (4)",
+  "risk": "R-06 (4)",
   "statement": "Un seul événement par présentation de badge",
   "criterion": "Lectures identiques à moins de 1 s ignorées",
   "tests": [
@@ -16,7 +16,7 @@
   "id": "REQ-F02",
   "category": "F",
   "priority": "P1",
-  "risk": "R-01 (6)",
+  "risk": "R-04 (6)",
   "statement": "Accès accordé seulement à un badge listé et actif",
   "criterion": "Badge actif accordé, révoqué refusé",
   "tests": [
@@ -44,7 +44,7 @@
   "id": "REQ-F04",
   "category": "F",
   "priority": "P1",
-  "risk": "R-05 (6)",
+  "risk": "R-02 (6)",
   "statement": "Déverrouillage 3,0 ± 0,2 s après la décision",
   "criterion": "Gâche reverrouillée à 3,0 s",
   "tests": [
@@ -80,7 +80,7 @@
   "id": "REQ-F07",
   "category": "F",
   "priority": "P2",
-  "risk": "R-08 (4)",
+  "risk": "R-06 (4)",
   "statement": "Journal horodaté avec identifiant de badge pseudonymisé",
   "criterion": "UUID, UTC ISO 8601, décision ; aucun identifiant en clair",
   "tests": [
@@ -95,7 +95,7 @@
   "id": "REQ-F08",
   "category": "F",
   "priority": "P2",
-  "risk": "R-06 (6)",
+  "risk": "R-07 (6)",
   "statement": "Consultation du journal par un administrateur authentifié",
   "criterion": "Limites 1..1000, filtre, ordre récent d'abord",
   "tests": [
@@ -108,7 +108,7 @@
   "id": "REQ-F09",
   "category": "F",
   "priority": "P2",
-  "risk": "R-09 (4)",
+  "risk": "R-10 (2)",
   "statement": "Publication des métriques d'accès, refus, erreurs et état",
   "criterion": "Séries présentes dès le démarrage",
   "tests": [
@@ -134,7 +134,7 @@
   "id": "REQ-N01",
   "category": "NF",
   "priority": "P1",
-  "risk": "R-09 (4)",
+  "risk": "R-08 (4)",
   "statement": "Décision en moins de 500 ms au 95e percentile",
   "criterion": "p95 < 500 ms sur 1000 requêtes",
   "tests": [
@@ -147,7 +147,7 @@
   "id": "REQ-N02",
   "category": "NF",
   "priority": "P2",
-  "risk": "R-02 (6)",
+  "risk": "R-09 (4)",
   "statement": "Reprise après redémarrage de la passerelle en moins de 30 s",
   "criterion": "/health répond en moins de 30 s",
   "tests": [
@@ -162,7 +162,7 @@
   "id": "REQ-N03",
   "category": "NF",
   "priority": "P2",
-  "risk": "R-08 (4)",
+  "risk": "R-06 (4)",
   "statement": "Déduplication par event_id",
   "criterion": "100 événements rejoués = 1 entrée chacun",
   "tests": [
@@ -175,7 +175,7 @@
   "id": "REQ-N04",
   "category": "NF",
   "priority": "P2",
-  "risk": "R-09 (4)",
+  "risk": "R-10 (2)",
   "statement": "Au moins 4 panneaux et 2 alertes",
   "criterion": "Vérifié dans les fichiers provisionnés",
   "tests": [
@@ -200,7 +200,7 @@
   "id": "REQ-S02",
   "category": "S",
   "priority": "P1",
-  "risk": "R-06 (6)",
+  "risk": "R-07 (6)",
   "statement": "Journal réservé aux administrateurs authentifiés",
   "criterion": "401 sans jeton valide, 503 sans jeton serveur",
   "tests": [
