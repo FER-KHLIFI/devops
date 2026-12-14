@@ -50,6 +50,13 @@ vulnérabilité de paquet Python (à confirmer au prochain build Jenkins).
 | Plugins JUnit et SonarQube absents | rapports non publiés | le Jenkinsfile s'en passe ; installer `junit` améliore la lecture des résultats |
 | `nexus-creds` = compte `admin` de Nexus | moindre privilège non respecté | **À faire** : utilisateur `jenkins-deployer` avec le seul rôle `nx-repository-view-raw-accessnode-raw-*` (add, edit, read, browse) |
 
+Avertissements affichés par Jenkins lui-même (relevé du 14/12/2026, page *Administrer Jenkins*) :
+Jenkins 2.541.3 a plusieurs avis de sécurité corrigés dans une version plus récente (2.580.3 proposée) ;
+Java 17 arrive en fin de support ; les plugins *Pipeline: Groovy* (contournement du bac à sable) et
+*Pipeline: Groovy Libraries* (CSRF, traversée de chemin) n'ont pas de correctif publié ; *Pipeline: Input
+Step*, *Git* et *Git client* ont des correctifs disponibles. Les mises à jour restent à planifier, avec
+une sauvegarde préalable ; la liste relevée peut être incomplète.
+
 ### 3.1 Activation de l'authentification sans risque de verrouillage
 
 1. Sauvegarder la configuration (non destructif) :
