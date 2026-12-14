@@ -31,6 +31,14 @@ ingest_latency = Histogram(
 last_event = Gauge('accessnode_last_event_timestamp_seconds', 'Unix time of the last stored event')
 mqtt_connected = Gauge('accessnode_mqtt_connected', '1 when the API is connected to the MQTT broker')
 
+# Create every labelled series at 0 when the process starts. Without this, the first
+# rejected message after a restart creates the series with value 1 and
+# increase(...[5m]) returns 0, so the "rejets MQTT" alert never fires (INC-08).
+for _result in ('stored', 'duplicate', 'rejected', 'error'):
+    received.labels(_result)
+for _decision in ALLOWED_DECISIONS:
+    access_decisions.labels(_decision)
+
 
 def require_admin(x_admin_token: str | None = Header(default=None),
                   authorization: str | None = Header(default=None)):

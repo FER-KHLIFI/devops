@@ -276,3 +276,14 @@ def test_dashboard_requires_token_client_side():
     with TestClient(app) as client:
         html = client.get('/dashboard').text
     assert 'X-Admin-Token' in html and 'type="password"' in html
+
+
+@pytest.mark.req('REQ-F09', 'REQ-N04')
+def test_up_metric_series_exist_at_zero():
+    """INC-08: every series exists from startup so increase() sees the first rejection."""
+    with TestClient(app) as client:
+        body = client.get('/metrics').text
+    for result in ('stored', 'duplicate', 'rejected', 'error'):
+        assert f'accessnode_mqtt_messages_total{{result="{result}"}}' in body
+    for decision in store.ALLOWED_DECISIONS:
+        assert f'accessnode_access_decisions_total{{decision="{decision}"}}' in body
