@@ -410,6 +410,10 @@ partir du plugin « Prometheus metrics ».
 
 *Grafana (staging) : les sept panneaux applicatifs et les trois panneaux Jenkins.*
 
+![Jenkins, build 35](../evidence/captures/01-jenkins-build-35.png){width=100%}
+
+*Build #35 sur `main` : déclenché par un changement de code, réussi, tests sans erreur.*
+
 Autres captures attendues : `docs/soutenance/CAPTURES.md`.
 
 # 7. Matrice de traçabilité
