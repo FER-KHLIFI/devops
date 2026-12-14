@@ -10,6 +10,11 @@ AccessController::AccessController(AccessNode& node, IBadgeReader& reader, IDoor
     alarm_.setActive(false);
 }
 
+void AccessController::advance(long long fromMs, long long toMs) {
+    for (long long t = fromMs + kDoorPollMs; t < toMs; t += kDoorPollMs) tick(t);
+    tick(toMs);
+}
+
 void AccessController::tick(long long nowMs) {
     const DoorReading reading = door_.read();
     if (reading == DoorReading::Error) {

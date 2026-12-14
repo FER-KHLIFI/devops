@@ -1,5 +1,8 @@
+import hashlib
+import hmac
 import os
 import re
+import secrets
 import sqlite3
 import uuid
 from contextlib import contextmanager
@@ -8,6 +11,20 @@ from pathlib import Path
 
 DB_PATH = Path(os.getenv('ACCESSNODE_DB', str(Path(__file__).resolve().parent / 'accessnode.db')))
 ALLOWED_DECISIONS = {'ACCESS_GRANTED', 'BADGE_REVOKED', 'BADGE_UNKNOWN', 'BADGE_INVALID', 'NETWORK_UNAVAILABLE'}
+
+# Used only when no key is configured: badge identifiers are still never stored in clear.
+_PROCESS_KEY = secrets.token_bytes(32)
+
+
+def pseudonymize(badge_id):
+    """Stable keyed pseudonym of a badge identifier (REQ-F07).
+
+    The key is ACCESSNODE_PSEUDONYM_KEY, or the administrator token by default.
+    """
+    configured = os.getenv('ACCESSNODE_PSEUDONYM_KEY') or os.getenv('ACCESSNODE_ADMIN_TOKEN')
+    key = configured.encode('utf-8') if configured else _PROCESS_KEY
+    return 'B-' + hmac.new(key, badge_id.encode('utf-8'), hashlib.sha256).hexdigest()[:16]
+
 
 @contextmanager
 def connect():
@@ -78,7 +95,7 @@ def store_event(raw):
     with connect() as db:
         cursor=db.execute("""INSERT OR IGNORE INTO access_events
           (event_id,badge_id,decision,timestamp,door_state)
-          VALUES (?,?,?,?,?)""", (data['event_id'],data['badge_id'],data['decision'],data['timestamp'],data['door_state']))
+          VALUES (?,?,?,?,?)""", (data['event_id'],pseudonymize(data['badge_id']),data['decision'],data['timestamp'],data['door_state']))
         return cursor.rowcount == 1
 
 def fetch_events(limit=200, decision=None):

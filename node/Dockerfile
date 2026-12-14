@@ -8,6 +8,7 @@ COPY CMakeLists.txt ./
 COPY include ./include
 COPY src ./src
 COPY tests ./tests
+# SIM-02 (needs a broker) is run by the CI stage ops/ci/test-cpp.sh.
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DACCESSNODE_WITH_MQTT=ON \
     && cmake --build build --parallel 2 \
     && ctest --test-dir build --output-on-failure

@@ -1,63 +1,94 @@
-# Guide de démonstration
+# Démonstration — 10 minutes
 
-Durée : environ 6 minutes. À préparer 15 minutes avant la soutenance.
+## Avant la soutenance (15 minutes avant)
 
-## Règles de sécurité
-
-- Ne jamais lancer `docker compose down -v`, `docker volume prune` ou `docker system prune`.
-- Ne pas recréer le conteneur Grafana `accessnode_phase4_accelere-grafana-1` : il n'a pas de volume. Utiliser `docker start`.
-- Ne pas afficher de jeton à l'écran pendant la soutenance.
-
-## 1. Préparation (avant la soutenance)
-
-1. Démarrer Docker Desktop.
-2. Démarrer la stack DevOps : Jenkins http://127.0.0.1:8080, SonarQube http://127.0.0.1:9001, Nexus http://127.0.0.1:8081.
+1. Démarrer Docker Desktop puis la pile DevOps :
    ```powershell
    docker compose -f docker-compose.devops.yml up -d
    ```
-3. Vérifier que le staging tourne (déployé par le dernier build) :
+2. Se connecter à Jenkins, SonarQube et Nexus **avant** d'entrer (aucun mot de passe tapé devant le jury).
+3. Onglets ouverts : job `accessnodes`, projet SonarQube `AccessNode`, Nexus `accessnode-raw`, Grafana de
+   staging http://127.0.0.1:3003, tableau de bord http://127.0.0.1:8002/dashboard (jeton déjà saisi).
+4. Noter le numéro `<N>` du dernier build vert.
+5. Préparer la branche de démonstration :
    ```powershell
-   docker ps --filter name=accessnode-staging
+   git switch main
    ```
-   L'API de staging répond sur http://127.0.0.1:8002/health.
-4. Se connecter à Jenkins avant la soutenance (le mot de passe ne doit pas être tapé devant le jury), puis ouvrir à l'avance les onglets : dernier build Jenkins `accessnodes`, projet SonarQube `AccessNode`, dépôt Nexus `accessnode-raw`, Grafana, tableau de bord http://127.0.0.1:8002/dashboard.
-5. Saisir le jeton administrateur dans le tableau de bord avant la soutenance (il reste dans l'onglet).
+   ```powershell
+   git pull
+   ```
+   ```powershell
+   git switch -c defaut/jury
+   ```
 
-## 2. Démonstration RFID (simulateur)
+## Déroulé minuté
 
-Lancer le nœud sur le réseau du staging (remplacer `<N>` par le numéro du dernier build) :
+| Temps | Qui | Action | Ce qu'on montre |
+|---|---|---|---|
+| 0:00 | Firas | ajouter une ligne dans `README.md`, committer, pousser la branche | le build démarre seul (moins de 2 min) |
+| 0:30 | Mhennia | ouvrir le build `<N>` | étapes, parallélisme, résultats de tests, couverture, artefacts, `traceability.md` |
+| 2:30 | Mhennia | SonarQube puis Nexus | Quality Gate ; version publiée et `SHA256SUMS` |
+| 3:30 | Firas | lancer le simulateur (commandes ci-dessous) | décisions, gâche, alarme, panne injectée |
+| 5:30 | Firas | Grafana et tableau de bord | événements, panneaux Jenkins, alertes |
+| 6:30 | jury | défaut demandé sur `defaut/jury`, commit, push | le pipeline échoue à la bonne étape |
+| 8:00 | Mhennia | lire la console, expliquer la cause | rapport de test |
+| 9:00 | Firas | annuler le défaut, pousser | le build redevient vert |
+
+### Commit qui déclenche Jenkins
+
+```powershell
+git commit -am "Demo: declenchement automatique"
+```
+
+```powershell
+git push -u origin defaut/jury
+```
+
+### Simulateur sur le staging
 
 ```powershell
 docker run -it --rm --network devops_default -e ACCESSNODE_MQTT_HOST=accessnode-staging-mqtt accessnode-node:<N>
 ```
 
-Taper dans l'ordre et commenter :
+| Commande | Résultat attendu |
+|---|---|
+| `badge RFID-001` | accès accordé, gâche ouverte |
+| `time 3000` | gâche reverrouillée |
+| `badge RFID-003` | refus, badge révoqué |
+| `network off` puis `badge RFID-002` | refus, réseau indisponible |
+| `network on` puis `door open` puis `time 10100` | alarme porte ouverte |
+| `door error` | défaut capteur : la porte n'est jamais ouverte par une erreur |
+| `door closed` puis `quit` | fin |
 
-| Commande | Ce qu'on montre | Règle |
+### Exemples de défauts que le jury peut demander
+
+| Demande | Modification | Étape qui échoue |
 |---|---|---|
-| `badge RFID-001` | ACCESS_GRANTED, gâche UNLOCKED | R6 |
-| `time 3000` | gâche re-verrouillée après 3 s | REQ-F04 |
-| `badge RFID-003` | BADGE_REVOKED, gâche verrouillée | R4 |
-| `badge RFID-999` | BADGE_UNKNOWN | R3 |
-| `network off` puis `badge RFID-002` | NETWORK_UNAVAILABLE, porte fermée par sécurité | REQ-S01 |
-| `network on`, `door open`, `time 10100` | alarme : porte ouverte plus de 10 s | REQ-F06 |
-| `door closed` puis `quit` | alarme annulée, sortie propre (PUBACK attendus) | INC-05 |
+| La porte ne se reverrouille plus | `src/access_node.cpp`, supprimer la condition `nowMs >= unlockUntilMs_` | C++ : tests |
+| Un badge révoqué passe | supprimer le contrôle de révocation | C++ : tests |
+| Faiblesse de sécurité | utiliser `hashlib.md5` dans `backend/store.py` | bandit |
+| Message invalide accepté | supprimer le contrôle de la décision dans `store.py` | Python : tests |
 
-## 3. Backend et tableau de bord
-
-Rafraîchir http://127.0.0.1:8002/dashboard : les événements de la démo apparaissent, avec leur décision. Montrer qu'une requête sans jeton reçoit 401 :
+### Annuler le défaut
 
 ```powershell
-curl.exe -s -o NUL -w "%{http_code}" http://127.0.0.1:8002/events
+git revert --no-edit HEAD
 ```
 
-## 4. Chaîne DevOps
+```powershell
+git push
+```
 
-1. Jenkins : vue des étapes du dernier build, rapports archivés (couverture, Trivy, Gitleaks).
-2. SonarQube : projet `AccessNode`, statut du Quality Gate, couverture Python.
-3. Nexus : `accessnode-raw`, le paquet versionné et `SHA256SUMS`.
-4. Grafana : tableau AccessNode et les 3 règles d'alerte.
+## Plan de secours
 
-## 5. Plan B si quelque chose ne démarre pas
+| Problème | Réaction |
+|---|---|
+| Pas de réseau (GitHub injoignable) | montrer le dernier build et ses rapports archivés, le dire clairement |
+| Le build ne démarre pas en 2 minutes | bouton « Scrutation Git » puis « Build Now » |
+| Jenkins indisponible | tests en local avec les commandes du `README.md` |
+| Staging arrêté | relancer le dernier build |
+| Docker ne démarre pas | captures et `docs/evidence/`, en précisant que ce sont des résultats enregistrés |
 
-Montrer les preuves enregistrées dans `docs/evidence/2026-12-14/` (rapports JUnit, performance, injections, alertes) et le rapport PDF. Dire clairement qu'il s'agit de résultats enregistrés, pas d'une exécution en direct.
+## Interdits
+
+Ne jamais lancer `docker compose down -v`, `docker volume prune` ou `docker system prune`.

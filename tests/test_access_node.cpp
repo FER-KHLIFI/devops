@@ -221,6 +221,25 @@ void un16() {
     CHECK(p95 < 500000.0);
 }
 
+// REQ-F05: advancing the simulated clock never leaves more than 200 ms between readings.
+void un17() {
+    struct CountingDoor : IDoorSensor {
+        int reads = 0;
+        DoorReading read() override { ++reads; return DoorReading::Closed; }
+    } door;
+    struct Reader : IBadgeReader { std::optional<std::string> poll() override { return std::nullopt; } } reader;
+    struct Lock : ILockActuator { void setUnlocked(bool) override {} } lock;
+    struct Alarm : IAlarmActuator { void setActive(bool) override {} } alarm;
+    struct Link : ILinkMonitor { bool isUp() override { return true; } } link;
+    AccessNode node;
+    AccessController controller(node, reader, door, lock, alarm, link, nullptr);
+    controller.advance(0, 1000);
+    CHECK(door.reads == 5);
+    door.reads = 0;
+    controller.advance(1000, 1201);
+    CHECK(door.reads == 2);
+}
+
 const std::map<std::string, std::function<void()>>& cases() {
     static const std::map<std::string, std::function<void()>> m = {
         {"UN-01_badge_actif_accorde", un01},
@@ -239,6 +258,7 @@ const std::map<std::string, std::function<void()>>& cases() {
         {"UN-14_controleur_erreur_capteur_porte", un14},
         {"UN-15_scenario_historique_12_checks", un15},
         {"UN-16_performance_decision_p95", un16},
+        {"UN-17_periode_lecture_porte_200ms", un17},
     };
     return m;
 }

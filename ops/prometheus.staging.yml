@@ -10,3 +10,8 @@ scrape_configs:
   - job_name: prometheus
     static_configs:
       - targets: ['localhost:9090']
+  # Supervision du pipeline : plugin Jenkins « Prometheus metrics ».
+  - job_name: jenkins
+    metrics_path: /prometheus/
+    static_configs:
+      - targets: ['devops-jenkins:8080']

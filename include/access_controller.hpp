@@ -16,7 +16,14 @@ public:
                      ILockActuator& lock, IAlarmActuator& alarm, ILinkMonitor& link,
                      EventSink sink);
 
+    // REQ-F05: the door contact is read at least every kDoorPollMs.
+    static constexpr long long kDoorPollMs = 200;
+
     void tick(long long nowMs);
+
+    // Run the control loop from fromMs to toMs, never leaving more than kDoorPollMs
+    // between two readings.
+    void advance(long long fromMs, long long toMs);
 
     bool doorOpen() const { return doorOpen_; }
     unsigned doorSensorErrors() const { return doorErrors_; }

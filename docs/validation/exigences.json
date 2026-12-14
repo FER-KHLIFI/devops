@@ -1,0 +1,253 @@
+[
+ {
+  "id": "REQ-F01",
+  "category": "F",
+  "priority": "P1",
+  "risk": "R-06 (4)",
+  "statement": "Un seul événement par présentation de badge",
+  "criterion": "Lectures identiques à moins de 1 s ignorées",
+  "tests": [
+   "UN-06",
+   "UN-09",
+   "test_it02"
+  ]
+ },
+ {
+  "id": "REQ-F02",
+  "category": "F",
+  "priority": "P1",
+  "risk": "R-04 (6)",
+  "statement": "Accès accordé seulement à un badge listé et actif",
+  "criterion": "Badge actif accordé, révoqué refusé",
+  "tests": [
+   "UN-01",
+   "UN-03",
+   "UN-15",
+   "test_it04"
+  ]
+ },
+ {
+  "id": "REQ-F03",
+  "category": "F",
+  "priority": "P1",
+  "risk": "R-01 (6)",
+  "statement": "Refus des badges inconnus, révoqués ou malformés",
+  "criterion": "Chaque partition refusée avec son motif",
+  "tests": [
+   "UN-02",
+   "UN-03",
+   "UN-04",
+   "test_it04"
+  ]
+ },
+ {
+  "id": "REQ-F04",
+  "category": "F",
+  "priority": "P1",
+  "risk": "R-02 (6)",
+  "statement": "Déverrouillage 3,0 ± 0,2 s après la décision",
+  "criterion": "Gâche reverrouillée à 3,0 s",
+  "tests": [
+   "UN-05",
+   "UN-13"
+  ]
+ },
+ {
+  "id": "REQ-F05",
+  "category": "F",
+  "priority": "P1",
+  "risk": "R-05 (6)",
+  "statement": "État de la porte lu au moins toutes les 200 ms",
+  "criterion": "Au plus 200 ms entre deux lectures (horloge simulée)",
+  "tests": [
+   "UN-17",
+   "UN-14"
+  ]
+ },
+ {
+  "id": "REQ-F06",
+  "category": "F",
+  "priority": "P1",
+  "risk": "R-05 (6)",
+  "statement": "Alerte si porte ouverte strictement plus de 10 s",
+  "criterion": "Pas d'alerte à 10,0 s, alerte à 10,1 s, annulée à la fermeture",
+  "tests": [
+   "UN-07",
+   "UN-13"
+  ]
+ },
+ {
+  "id": "REQ-F07",
+  "category": "F",
+  "priority": "P2",
+  "risk": "R-06 (4)",
+  "statement": "Journal horodaté avec identifiant de badge pseudonymisé",
+  "criterion": "UUID, UTC ISO 8601, décision ; aucun identifiant en clair",
+  "tests": [
+   "test_up_badge_is_pseudonymized",
+   "test_insert_and_deduplicate",
+   "UN-10",
+   "UN-11",
+   "test_it01"
+  ]
+ },
+ {
+  "id": "REQ-F08",
+  "category": "F",
+  "priority": "P2",
+  "risk": "R-07 (6)",
+  "statement": "Consultation du journal par un administrateur authentifié",
+  "criterion": "Limites 1..1000, filtre, ordre récent d'abord",
+  "tests": [
+   "test_up_limit_boundaries",
+   "test_fetch_filter",
+   "test_st02"
+  ]
+ },
+ {
+  "id": "REQ-F09",
+  "category": "F",
+  "priority": "P2",
+  "risk": "R-10 (2)",
+  "statement": "Publication des métriques d'accès, refus, erreurs et état",
+  "criterion": "Séries présentes dès le démarrage",
+  "tests": [
+   "test_up_metrics_counters",
+   "test_up_metric_series",
+   "test_st01"
+  ]
+ },
+ {
+  "id": "REQ-F10",
+  "category": "F",
+  "priority": "P1",
+  "risk": "R-03 (9)",
+  "statement": "Rejet des messages non conformes",
+  "criterion": "Aucune écriture, compteur de rejets incrémenté",
+  "tests": [
+   "test_up_malformed_frames",
+   "test_bad_json",
+   "test_it03"
+  ]
+ },
+ {
+  "id": "REQ-N01",
+  "category": "NF",
+  "priority": "P1",
+  "risk": "R-08 (4)",
+  "statement": "Décision en moins de 500 ms au 95e percentile",
+  "criterion": "p95 < 500 ms sur 1000 requêtes",
+  "tests": [
+   "UN-16",
+   "test_pf01",
+   "test_pf03"
+  ]
+ },
+ {
+  "id": "REQ-N02",
+  "category": "NF",
+  "priority": "P2",
+  "risk": "R-09 (4)",
+  "statement": "Reprise après redémarrage de la passerelle en moins de 30 s",
+  "criterion": "/health répond en moins de 30 s",
+  "tests": [
+   "test_fi03",
+   "test_fi02",
+   "test_st01",
+   "test_up_database_unavailable",
+   "test_up_mqtt_lifecycle"
+  ]
+ },
+ {
+  "id": "REQ-N03",
+  "category": "NF",
+  "priority": "P2",
+  "risk": "R-06 (4)",
+  "statement": "Déduplication par event_id",
+  "criterion": "100 événements rejoués = 1 entrée chacun",
+  "tests": [
+   "test_insert_and_deduplicate",
+   "test_up_extra_fields",
+   "test_it02"
+  ]
+ },
+ {
+  "id": "REQ-N04",
+  "category": "NF",
+  "priority": "P2",
+  "risk": "R-10 (2)",
+  "statement": "Au moins 4 panneaux et 2 alertes",
+  "criterion": "Vérifié dans les fichiers provisionnés",
+  "tests": [
+   "test_up_supervision",
+   "test_up_metric_series"
+  ]
+ },
+ {
+  "id": "REQ-S01",
+  "category": "S",
+  "priority": "P1",
+  "risk": "R-02 (6)",
+  "statement": "Perte de communication : verrouillage maintenu",
+  "criterion": "Aucun accès réseau coupé ; reprise au retour",
+  "tests": [
+   "UN-08",
+   "UN-13",
+   "test_fi02"
+  ]
+ },
+ {
+  "id": "REQ-S02",
+  "category": "S",
+  "priority": "P1",
+  "risk": "R-07 (6)",
+  "statement": "Journal réservé aux administrateurs authentifiés",
+  "criterion": "401 sans jeton valide, 503 sans jeton serveur",
+  "tests": [
+   "test_protected_api",
+   "test_up_auth_matrix",
+   "test_up_fail_closed",
+   "test_st02"
+  ]
+ },
+ {
+  "id": "REQ-S03",
+  "category": "S",
+  "priority": "P1",
+  "risk": "R-07 (6)",
+  "statement": "Aucun secret dans Git ni dans les journaux",
+  "criterion": "Gitleaks : 0 fuite (étape bloquante)",
+  "tests": [
+   "test_up_fail_closed"
+  ]
+ },
+ {
+  "id": "REQ-I01",
+  "category": "I",
+  "priority": "P1",
+  "risk": "R-03 (9)",
+  "statement": "Message JSON v1 complet, sinon rejet",
+  "criterion": "Champs event_id, badge_id, timestamp, decision, door_state",
+  "tests": [
+   "UN-10",
+   "UN-11",
+   "UN-12",
+   "test_it01",
+   "test_it04"
+  ]
+ },
+ {
+  "id": "REQ-C01",
+  "category": "C",
+  "priority": "P1",
+  "risk": "R-09 (4)",
+  "statement": "Passerelle en image Docker ; logique séparée du matériel par une HAL",
+  "criterion": "Image construite et saine ; contrôleur testé avec HAL simulée",
+  "tests": [
+   "UN-13",
+   "UN-14",
+   "test_st01",
+   "test_it04"
+  ]
+ }
+]

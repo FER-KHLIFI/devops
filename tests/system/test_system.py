@@ -11,6 +11,8 @@ Environment:
   REPORT_DIR              where perf-report.json / fault-injection.json are written
 Fault-injection tests stop and restart ONLY the staging containers.
 """
+import hashlib
+import hmac
 import json
 import os
 import statistics
@@ -40,6 +42,11 @@ pytestmark = pytest.mark.skipif(not TOKEN, reason='ACCESSNODE_ADMIN_TOKEN not se
 
 
 # ----------------------------------------------------------------------------- helpers
+def pseudo(badge):
+    """Same keyed pseudonym as the deployed API (the journal never stores badge ids)."""
+    return 'B-' + hmac.new(TOKEN.encode(), badge.encode(), hashlib.sha256).hexdigest()[:16]
+
+
 def now_utc():
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
@@ -194,8 +201,9 @@ def test_it04_cpp_node_end_to_end(http):
     assert wait_for(lambda: http.get('/stats', headers=AUTH).json()['total'] >= before + 4, 10)
     rows = http.get('/events', params={'limit': 4}, headers=AUTH).json()
     got = sorted((x['badge_id'], x['decision']) for x in rows)
-    assert got == sorted([('RFID-001', 'ACCESS_GRANTED'), ('RFID-003', 'BADGE_REVOKED'),
-                          ('ZZZ-404', 'BADGE_UNKNOWN'), ('INVALID', 'BADGE_INVALID')])
+    assert got == sorted((pseudo(badge), decision) for badge, decision in [
+        ('RFID-001', 'ACCESS_GRANTED'), ('RFID-003', 'BADGE_REVOKED'),
+        ('ZZZ-404', 'BADGE_UNKNOWN'), ('INVALID', 'BADGE_INVALID')])
 
 
 # ----------------------------------------------------------------------------- fault injection

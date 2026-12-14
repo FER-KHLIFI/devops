@@ -155,9 +155,9 @@ def test_up_limit_boundaries_and_order():
         assert client.get('/events', params={'limit': 0}, headers=AUTH).status_code == 422
         assert client.get('/events', params={'limit': 1001}, headers=AUTH).status_code == 422
         one = client.get('/events', params={'limit': 1}, headers=AUTH).json()
-        assert [e['badge_id'] for e in one] == ['RFID-059']
+        assert [e['badge_id'] for e in one] == [store.pseudonymize('RFID-059')]
         fifty = client.get('/events', params={'limit': 50}, headers=AUTH).json()
-        assert [e['badge_id'] for e in fifty] == list(reversed(ids))[:50]
+        assert [e['badge_id'] for e in fifty] == [store.pseudonymize(i) for i in reversed(ids)][:50]
         assert len(client.get('/events', params={'limit': 1000}, headers=AUTH).json()) == 60
 
 
@@ -287,3 +287,26 @@ def test_up_metric_series_exist_at_zero():
         assert f'accessnode_mqtt_messages_total{{result="{result}"}}' in body
     for decision in store.ALLOWED_DECISIONS:
         assert f'accessnode_access_decisions_total{{decision="{decision}"}}' in body
+
+
+@pytest.mark.req('REQ-F07')
+def test_up_badge_is_pseudonymized(monkeypatch):
+    store.store_event(sample())
+    row = store.fetch_events(limit=1)[0]
+    assert row['badge_id'] == store.pseudonymize('RFID-001')
+    assert 'RFID-001' not in row['badge_id']
+    assert store.pseudonymize('RFID-001') != store.pseudonymize('RFID-002')
+    monkeypatch.setenv('ACCESSNODE_PSEUDONYM_KEY', 'another-test-key')
+    assert store.pseudonymize('RFID-001') != row['badge_id']
+    monkeypatch.delenv('ACCESSNODE_PSEUDONYM_KEY')
+    monkeypatch.delenv('ACCESSNODE_ADMIN_TOKEN')
+    assert store.pseudonymize('RFID-001').startswith('B-')
+
+
+@pytest.mark.req('REQ-N04')
+def test_up_supervision_has_four_panels_and_two_alerts():
+    ops = Path(__file__).resolve().parents[2] / 'ops' / 'grafana'
+    dashboard = json.loads((ops / 'dashboards' / 'accessnode-overview.json').read_text(encoding='utf-8'))
+    rules = (ops / 'provisioning' / 'alerting' / 'accessnode-rules.yml').read_text(encoding='utf-8')
+    assert len(dashboard['panels']) >= 4
+    assert rules.count('title:') >= 2

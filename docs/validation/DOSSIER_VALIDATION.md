@@ -77,9 +77,9 @@ Preuves : `system-tests-junit.xml`, `perf-report.json`, `fault-injection.json`.
 | REQ-F02 | `access_node.cpp` | UN-01, UN-03, UN-15, IT-04, INC-01 | OK ; mutation « révocation supprimée » détectée | Conforme |
 | REQ-F03 | `access_node.cpp` | UN-02, UN-03, UN-04, IT-04 | OK | Conforme |
 | REQ-F04 | `access_node.cpp` (`unlockUntilMs_`) | UN-05, UN-13, INC-03 | OK ; mutation « reverrouillage supprimé » détectée | Conforme |
-| REQ-F05 | `access_controller.cpp` (`tick`) | UN-13, UN-14 | La porte est lue à chaque itération de la boucle ; la période de 200 ms dépend de l'intégration matérielle (non mesurable en simulation) | **Partiel** |
+| REQ-F05 | `access_controller.cpp` (`advance`, `kDoorPollMs`) | UN-14, UN-17 | OK en horloge simulée ; la période réelle reste à vérifier sur matériel | Conforme |
 | REQ-F06 | `access_node.cpp` (`doorOpenFromMs_`) | UN-07, UN-13, INC-06 | OK ; mutation « seuil 20 s » détectée | Conforme |
-| REQ-F07 | `store.py`, `event_json.cpp` | `test_insert_and_deduplicate`, UN-10, UN-11, IT-01 | identifiant UUID, UTC ISO 8601 et décision vérifiés ; **badge stocké en clair (pas de pseudonymisation)** | **Partiel** |
+| REQ-F07 | `store.py` (`pseudonymize`), `event_json.cpp` | `test_up_badge_is_pseudonymized`, UN-10, UN-11, IT-01 | OK ; identifiant pseudonymisé | Conforme |
 | REQ-F08 | `main.py` (`/events`, `/stats`) | `test_fetch_filter_and_home`, `test_up_limit_boundaries_and_order`, ST-02 | OK | Conforme |
 | REQ-F09 | `main.py` (métriques) | `test_up_metrics_counters`, ST-01, tableau de bord Grafana | OK | Conforme |
 | REQ-F10 | `store.validate_event`, `main.on_message` | 11 trames `test_up_malformed_frames_rejected`, `test_bad_json_rejected`, IT-03, INC-07 | OK ; mutation « décision non contrôlée » détectée | Conforme |
@@ -93,7 +93,7 @@ Preuves : `system-tests-junit.xml`, `perf-report.json`, `fault-injection.json`.
 | REQ-I01 | `event_json.cpp`, `store.validate_event` | UN-10, UN-11, UN-12, IT-01, IT-04 | OK | Conforme |
 | REQ-C01 | `include/hal.hpp`, `backend/Dockerfile`, `node/Dockerfile` | UN-13, UN-14, construction des images, ST-01 | OK | Conforme |
 
-Bilan : **17 conformes, 2 partiels (REQ-F05, REQ-F07), 0 non couverte.**
+Bilan : **19 conformes** (vérification locale du 14/12 ; à confirmer par le prochain build Jenkins, qui génère `traceability.md`).
 
 ## 5. Injections de défauts et fiches d'incident
 

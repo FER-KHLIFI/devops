@@ -18,7 +18,7 @@ pipeline {
 
     parameters {
         booleanParam(name: 'ENABLE_SONAR', defaultValue: true, description: 'Analyse SonarQube + Quality Gate (bloquante)')
-        booleanParam(name: 'ENABLE_NEXUS', defaultValue: false, description: 'Publication des artefacts vers Nexus (accessnode-raw)')
+        booleanParam(name: 'ENABLE_NEXUS', defaultValue: true, description: 'Publication des artefacts vers Nexus (accessnode-raw), branche main seulement')
         booleanParam(name: 'ENABLE_STAGING', defaultValue: true, description: 'Déploiement staging + tests système / smoke tests')
         booleanParam(name: 'FAIL_ON_TRIVY', defaultValue: false, description: 'Échouer aussi sur les HIGH corrigeables (les CRITICAL corrigeables bloquent toujours)')
     }
@@ -28,6 +28,7 @@ pipeline {
         APP_VERSION    = "0.5.0-b${BUILD_NUMBER}"
         IMAGE_NAME     = 'accessnode-api'
         NODE_IMAGE_NAME = 'accessnode-node'
+        CPP_IMAGE      = 'accessnode-cpp-ci:1'
         IMAGE_TAG      = "${BUILD_NUMBER}"
         SONAR_HOST_URL = 'http://sonarqube:9000'
         NEXUS_RAW_URL  = 'http://nexus:8081/repository/accessnode-raw'
@@ -44,99 +45,89 @@ pipeline {
                 sh '''
                     test -f CMakeLists.txt && test -f backend/requirements.txt
                     git log -1 --format='commit %H%nauteur %an%ndate %cI%n%s'
-                    rm -rf reports dist && mkdir -p reports dist
+                    rm -rf reports dist *-results.xml coverage-* trivy-*.txt trivy-*.json && mkdir -p reports dist
                 '''
             }
         }
 
-        stage('Build C++') {
-            steps {
-                sh '''
-                    set -eu
-                    cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Debug -DACCESSNODE_COVERAGE=ON \
-                          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_CXX_FLAGS="-Wall -Wextra"
-                    cmake --build build-ci --parallel 2
-                '''
-            }
-        }
-
-        stage('Test C++ + Coverage') {
-            steps {
-                sh '''
-                    set -eu
-                    find build-ci -name '*.gcda' -delete
-                    ctest --test-dir build-ci --output-on-failure --output-junit cpp-results.xml
-                    cp -f build-ci/cpp-results.xml cpp-results.xml
-                    # Couverture par composant du nœud (logique, contrôleur HAL, sérialisation).
-                    gcovr -r . build-ci \
-                        --filter src/access_node.cpp --filter src/access_controller.cpp --filter src/event_json.cpp \
-                        --xml coverage-cpp.xml --txt coverage-cpp.txt \
-                        --fail-under-line "${COVERAGE_MIN}"
-                    echo "===== Couverture C++ ====="
-                    cat coverage-cpp.txt
-                '''
-            }
-        }
-
-        stage('Test Python + Coverage') {
+        stage('Prepare') {
             steps {
                 sh '''
                     set -eu
                     python3 -m venv .venv-ci
                     . .venv-ci/bin/activate
-                    pip install --no-cache-dir -q -r backend/requirements-dev.txt
-                    cd backend
-                    pytest -q tests \
-                        --junitxml=../python-results.xml \
-                        --cov=. \
-                        --cov-config=../.coveragerc \
-                        --cov-report=xml:../coverage-python.xml \
-                        --cov-report=term-missing \
-                        --cov-fail-under="${COVERAGE_MIN}"
+                    pip install --no-cache-dir -q -r backend/requirements-dev.txt ruff bandit pip-audit
+                    docker build -q -t "${CPP_IMAGE}" - < ops/ci/cpp.Dockerfile
                 '''
             }
         }
 
-        stage('Static Analysis') {
-            steps {
-                sh '''
-                    set -eu
-                    . .venv-ci/bin/activate
-                    pip install --no-cache-dir -q ruff bandit pip-audit
-                    echo "== ruff (bloquant)"
-                    RC=0; ruff check backend tests/system > reports/ruff.txt 2>&1 || RC=$?
-                    cat reports/ruff.txt; test "$RC" -eq 0
-                    echo "== bandit (SAST Python, bloquant sur sévérité HIGH)"
-                    bandit -r backend -x backend/tests -f txt -o reports/bandit.txt --exit-zero
-                    cat reports/bandit.txt
-                    bandit -q -r backend -x backend/tests -lll
-                    echo "== pip-audit (dépendances, avertissement)"
-                    pip-audit -r backend/requirements.txt > reports/pip-audit.txt 2>&1 || echo "pip-audit: vulnérabilités à justifier (voir rapport)"
-                    cat reports/pip-audit.txt
-
-                    echo "== cppcheck (bloquant)"
-                    printf 'FROM debian:trixie-slim\\nRUN apt-get update && apt-get install -y --no-install-recommends cppcheck && rm -rf /var/lib/apt/lists/*\\n' \
-                        | docker build -q -t accessnode-cppcheck:1 - >/dev/null
-                    docker run --rm -v "${JENKINS_VOLUME}:/var/jenkins_home:ro" -w "${WS_IN_VOLUME}" accessnode-cppcheck:1 \
-                        cppcheck --enable=warning,style,performance,portability --std=c++17 --inline-suppr \
-                                 --suppress=missingIncludeSystem --suppress=normalCheckLevelMaxBranches \
-                                 --error-exitcode=1 --quiet -I include src tests > reports/cppcheck.txt 2>&1 || RC=$?
-                    cat reports/cppcheck.txt; test "$RC" -eq 0
-                '''
-            }
-        }
-
-        stage('Secret Scan (Gitleaks)') {
-            steps {
-                sh '''
-                    set -eu
-                    docker run --rm \
-                        -v "${JENKINS_VOLUME}:/var/jenkins_home" \
-                        zricethezav/gitleaks:v8.18.4 \
-                        detect --source="${WS_IN_VOLUME}" --verbose --redact \
-                        --report-path="${WS_IN_VOLUME}/gitleaks-report.json" \
-                        --report-format=json
-                '''
+        // Étapes indépendantes exécutées en parallèle (cahier des charges §4.2).
+        stage('Tests et analyses') {
+            parallel {
+                stage('C++ : build, tests, couverture') {
+                    steps {
+                        sh '''
+                            set -eu
+                            rm -rf build-ci
+                            docker run --rm -v "${JENKINS_VOLUME}:/var/jenkins_home" -w "${WS_IN_VOLUME}" \
+                                -e COVERAGE_MIN "${CPP_IMAGE}" sh ops/ci/test-cpp.sh
+                        '''
+                    }
+                }
+                stage('Python : tests, couverture') {
+                    steps {
+                        sh '''
+                            set -eu
+                            . .venv-ci/bin/activate
+                            cd backend
+                            pytest -q tests \
+                                --junitxml=../python-results.xml \
+                                --cov=. \
+                                --cov-config=../.coveragerc \
+                                --cov-report=xml:../coverage-python.xml \
+                                --cov-report=term-missing \
+                                --cov-fail-under="${COVERAGE_MIN}"
+                        '''
+                    }
+                }
+                stage('Analyse statique + SAST/SCA') {
+                    steps {
+                        sh '''
+                            set -eu
+                            . .venv-ci/bin/activate
+                            echo "== ruff (bloquant)"
+                            RC=0; ruff check backend tests/system tools > reports/ruff.txt 2>&1 || RC=$?
+                            cat reports/ruff.txt; test "$RC" -eq 0
+                            echo "== bandit (SAST Python, bloquant sur sévérité HIGH)"
+                            bandit -r backend -x backend/tests -f txt -o reports/bandit.txt --exit-zero
+                            cat reports/bandit.txt
+                            bandit -q -r backend -x backend/tests -lll
+                            echo "== pip-audit (dépendances, avertissement)"
+                            pip-audit -r backend/requirements.txt > reports/pip-audit.txt 2>&1 || echo "pip-audit: vulnérabilités à justifier (voir rapport)"
+                            cat reports/pip-audit.txt
+                            echo "== cppcheck (bloquant)"
+                            docker run --rm -v "${JENKINS_VOLUME}:/var/jenkins_home:ro" -w "${WS_IN_VOLUME}" "${CPP_IMAGE}" \
+                                cppcheck --enable=warning,style,performance,portability --std=c++17 --inline-suppr \
+                                         --suppress=missingIncludeSystem --suppress=normalCheckLevelMaxBranches \
+                                         --error-exitcode=1 --quiet -I include src tests > reports/cppcheck.txt 2>&1 || RC=$?
+                            cat reports/cppcheck.txt; test "$RC" -eq 0
+                        '''
+                    }
+                }
+                stage('Secrets (Gitleaks)') {
+                    steps {
+                        sh '''
+                            set -eu
+                            docker run --rm \
+                                -v "${JENKINS_VOLUME}:/var/jenkins_home" \
+                                zricethezav/gitleaks:v8.18.4 \
+                                detect --source="${WS_IN_VOLUME}" --verbose --redact \
+                                --report-path="${WS_IN_VOLUME}/gitleaks-report.json" \
+                                --report-format=json
+                        '''
+                    }
+                }
             }
         }
 
@@ -179,6 +170,12 @@ pipeline {
                                 $TRIVY image --severity "${TRIVY_GATE}" --ignore-unfixed --exit-code 1 --format table "$IMG"
                             done
                             cp -f "trivy-image-${IMAGE_NAME}_${IMAGE_TAG}.txt" trivy-image.txt
+
+                            # SBOM (CycloneDX) de chaque image
+                            for NAME in "${IMAGE_NAME}" "${NODE_IMAGE_NAME}"; do
+                                $TRIVY image --format cyclonedx \
+                                    --output "${WS_IN_VOLUME}/reports/sbom-${NAME}.cdx.json" "${NAME}:${IMAGE_TAG}"
+                            done
                         '''
                     }
                 }
@@ -279,7 +276,12 @@ EOF
                         echo "node_image=${NODE_IMAGE_NAME}:${IMAGE_TAG} $(docker image inspect -f '{{.Id}}' ${NODE_IMAGE_NAME}:${IMAGE_TAG})"
                     } > dist/MANIFEST.txt
                     echo "${V}" > dist/VERSION.txt
-                    (cd dist && sha256sum *.tar.gz MANIFEST.txt VERSION.txt > SHA256SUMS)
+                    # 4. Images Docker (archives rechargeables avec « docker load »)
+                    for NAME in "${IMAGE_NAME}" "${NODE_IMAGE_NAME}"; do
+                        docker save "${NAME}:${IMAGE_TAG}" | gzip > "dist/${NAME}-image-${V}.tar.gz"
+                    done
+                    cp reports/sbom-*.cdx.json dist/
+                    (cd dist && sha256sum *.tar.gz *.cdx.json MANIFEST.txt VERSION.txt > SHA256SUMS)
                     ls -lh dist && cat dist/SHA256SUMS
                 '''
             }
@@ -323,9 +325,21 @@ EOF
             }
         }
 
+        stage('Traçabilité') {
+            steps {
+                sh '''
+                    set -eu
+                    . .venv-ci/bin/activate
+                    RESULTS="cpp-results.xml python-results.xml"
+                    if [ -f system-results.xml ]; then RESULTS="$RESULTS system-results.xml"; fi
+                    python tools/traceability.py docs/validation/exigences.json reports/traceability.md $RESULTS
+                '''
+            }
+        }
+
         stage('Publish Nexus') {
             when {
-                expression { return params.ENABLE_NEXUS == true }
+                expression { return params.ENABLE_NEXUS != false && (env.GIT_BRANCH ?: '') ==~ /(.*\/)?main/ }
             }
             steps {
                 withCredentials([usernamePassword(
@@ -364,6 +378,7 @@ EOF
     post {
         always {
             archiveArtifacts artifacts: 'dist/**,coverage-*.xml,coverage-*.txt,*-results.xml,trivy-*.txt,trivy-*.json,gitleaks-report.json,reports/**',
+                             excludes: 'dist/*-image-*.tar.gz',
                              allowEmptyArchive: true
             script {
                 // Publication JUnit si le plugin est installé (sinon les XML restent archivés).

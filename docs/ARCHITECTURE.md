@@ -79,7 +79,7 @@ Topic d'état : `accessnode/status` = `online` (retenu) / `offline` (Last Will).
 CREATE TABLE access_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   event_id TEXT UNIQUE NOT NULL,   -- UUID canonique (minuscules) → déduplication
-  badge_id TEXT NOT NULL,
+  badge_id TEXT NOT NULL,          -- pseudonyme B-… (HMAC-SHA-256), jamais l'identifiant réel
   decision TEXT NOT NULL,
   timestamp TEXT NOT NULL,         -- ISO 8601 UTC
   door_state TEXT NOT NULL);

@@ -334,6 +334,126 @@
           ]
         }
       }
+    },
+    {
+      "id": 8,
+      "title": "Jenkins : résultat du dernier build",
+      "description": "Source : plugin Jenkins « Prometheus metrics ».",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "accessnode-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "accessnode-prom"
+          },
+          "expr": "default_jenkins_builds_last_build_result_ordinal{jenkins_job=\"accessnodes\"}",
+          "legendFormat": "{{jenkins_job}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "SUCCÈS",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "INSTABLE",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "ÉCHEC",
+                  "color": "red"
+                },
+                "3": {
+                  "text": "NON CONSTRUIT",
+                  "color": "gray"
+                },
+                "4": {
+                  "text": "INTERROMPU",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Jenkins : durée du dernier build",
+      "description": "Source : plugin Jenkins « Prometheus metrics ».",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "accessnode-prom"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 21,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "accessnode-prom"
+          },
+          "expr": "default_jenkins_builds_last_build_duration_milliseconds{jenkins_job=\"accessnodes\"}",
+          "legendFormat": "{{jenkins_job}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Jenkins : disponibilité",
+      "description": "Source : plugin Jenkins « Prometheus metrics ».",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "accessnode-prom"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 21,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "accessnode-prom"
+          },
+          "expr": "up{job=\"jenkins\"}",
+          "legendFormat": "{{jenkins_job}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {}
+      }
     }
   ],
   "editable": true
