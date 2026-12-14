@@ -39,6 +39,8 @@ docker compose up --build -d
 | Grafana | http://127.0.0.1:3002 |
 
 Le journal demande le jeton administrateur. Les identifiants de badge y sont pseudonymisés (`B-…`).
+L'`event_id` est normalisé (UUID en minuscules) avant l'insertion : le même identifiant écrit en majuscules
+ne crée pas de doublon.
 
 ## 2. Lancer le simulateur du nœud
 
