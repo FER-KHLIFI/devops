@@ -29,7 +29,7 @@ Decision AccessNode::presentBadge(const std::string& id, long long nowMs) {
 
 void AccessNode::update(long long nowMs, bool doorOpen, bool networkOk) {
     networkOk_ = networkOk;
-    if (!networkOk_ || nowMs >= unlockUntilMs_) unlocked_ = false;
+    if (!networkOk_) unlocked_ = false;  // DEFAUT INJECTE
     if (doorOpen) {
         if (doorOpenFromMs_ < 0) doorOpenFromMs_ = nowMs;
         // Prototype assumption: alert after the door has been continuously open >10 s.
