@@ -74,4 +74,6 @@ une sauvegarde préalable ; la liste relevée peut être incomplète.
 - Broker de démonstration sans authentification ni TLS (`ops/mosquitto.conf`, lié à `127.0.0.1`).
   En production : `password_file` + ACL par topic + TLS (port 8883) ; identifiants fournis par variables d'environnement.
 - Validation stricte des trames (schéma, types, UUID, regex du badge, énumération, UTC) ; 11 cas malformés testés.
+- Identifiants de badge pseudonymisés avant stockage (HMAC-SHA-256 ; clé `ACCESSNODE_PSEUDONYM_KEY`, à défaut le
+  jeton administrateur). Les entrées antérieures au 14/12/2026 restent en clair.
 - `/metrics` et `/health` publics (réseau interne) ; `/events`, `/stats` protégés.

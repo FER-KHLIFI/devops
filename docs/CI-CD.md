@@ -39,7 +39,7 @@ docker exec devops-nexus cat /nexus-data/admin.password
 
 ## 2. Préparer SonarQube
 
-1. Se connecter → créer un projet manuel `accessnode`.
+1. Se connecter → créer un projet manuel `AccessNode`.
 2. Générer un token utilisateur.
 3. Dans Jenkins → **Credentials** → Secret text `sonar-token`.
 4. **Manage Jenkins → System → SonarQube servers** : URL `http://sonarqube:9000`, credential token.
@@ -51,27 +51,26 @@ docker exec devops-nexus cat /nexus-data/admin.password
 
 ## 4. Job Jenkins Pipeline
 
-1. New Item → **Pipeline** → nom `accessnode`.
-2. Pipeline from SCM → Git → `https://github.com/FER-KHLIFI/devops.git` → branche `main`.
+1. Job `accessnodes`, « Pipeline script from SCM », dépôt `https://github.com/FER-KHLIFI/devops.git`.
+2. Branch Specifier : `**` pour que chaque push, sur toute branche, déclenche le pipeline (`pollSCM`, 2 min).
 3. Script Path : `Jenkinsfile`.
-4. Build with Parameters : laisser Sonar/Nexus activés après configuration ; sinon décocher pour un premier run.
+4. Plugins : **JUnit** (rapports de tests) et **Prometheus metrics** (supervision du pipeline).
 
-## 5. Couverture en local (sans Jenkins)
+## 5. Étapes du pipeline
 
-```bash
-# Python >= 80 %
-cd backend
-python -m pip install -r requirements.txt
-ACCESSNODE_MQTT_ENABLED=0 python -m pytest -q tests \
-  --cov=. --cov-config=../.coveragerc \
-  --cov-report=term-missing --cov-fail-under=80
+| Étape | Contenu | Bloquant |
+|---|---|---|
+| Checkout, Prepare | code, version `0.5.0-b<build>`, outils | oui |
+| Tests et analyses (**en parallèle**) | C++ : build, tests, couverture de tout `src/` · Python : tests, couverture · ruff, bandit, pip-audit, cppcheck · Gitleaks | oui (pip-audit : avertissement) |
+| Build Images, Trivy | images Docker, vulnérabilités, SBOM CycloneDX | CRITICAL corrigeable |
+| SonarQube, Quality Gate | analyse et attente du verdict | oui |
+| Package | binaire, passerelle, sources, images, SBOM, empreintes | oui |
+| Deploy Staging, System Tests | intégration, système, robustesse, performance | oui |
+| Traçabilité | matrice `reports/traceability.md` | oui |
+| Publish Nexus | branche `main` seulement, avec vérification des empreintes | oui |
 
-# C++ (WSL/Linux) >= 80 %
-cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Debug -DACCESSNODE_COVERAGE=ON
-cmake --build build-ci
-ctest --test-dir build-ci --output-on-failure
-gcovr -r . build-ci --filter='src/access_node.cpp' --fail-under-line 80
-```
+Les déploiements utilisent `ops/staging/deploy.sh` (`docker run`) car le conteneur Jenkins n'a pas le
+module Compose. DAST (ZAP) et promotion manuelle, recommandés par le cahier des charges, ne sont pas en place.
 
 ## 6. Preuves pour le rapport
 
