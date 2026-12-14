@@ -2,17 +2,28 @@ import os
 import re
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 
 DB_PATH = Path(os.getenv('ACCESSNODE_DB', str(Path(__file__).resolve().parent / 'accessnode.db')))
 ALLOWED_DECISIONS = {'ACCESS_GRANTED', 'BADGE_REVOKED', 'BADGE_UNKNOWN', 'BADGE_INVALID', 'NETWORK_UNAVAILABLE'}
 
+@contextmanager
 def connect():
+    """Open a connection, commit on success, roll back on error and always close it.
+
+    ``with sqlite3.connect(...)`` only manages the transaction and leaves the
+    connection open, which leaked one file handle per request (ResourceWarning).
+    """
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=15)
     conn.row_factory = sqlite3.Row
-    return conn
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()
 
 def init_db():
     with connect() as db:
@@ -38,7 +49,8 @@ def validate_event(data):
         raise ValueError('Invalid field types')
     try:
         uid = uuid.UUID(data['event_id'])
-        if str(uid) != data['event_id'].lower(): raise ValueError()
+        if str(uid) != data['event_id'].lower():
+            raise ValueError()
     except ValueError:
         raise ValueError('Invalid event_id UUID') from None
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', data['badge_id']):
@@ -55,7 +67,10 @@ def validate_event(data):
         raise ValueError('Timestamp must contain UTC offset')
     if ts.utcoffset().total_seconds() != 0:
         raise ValueError('Timestamp must be UTC')
-    return {key:data[key] for key in required}
+    clean = {key:data[key] for key in required}
+    # Canonical form: the same UUID written in upper case must deduplicate (REQ-N03).
+    clean['event_id'] = str(uid)
+    return clean
 
 def store_event(raw):
     data=validate_event(raw)

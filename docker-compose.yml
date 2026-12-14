@@ -1,3 +1,8 @@
+# Pile applicative locale : broker MQTT, passerelle FastAPI, Prometheus, Grafana, récepteur d'alertes.
+# Prérequis : copier .env.example en .env (ignoré par Git) et définir ACCESSNODE_ADMIN_TOKEN.
+# ATTENTION : le conteneur Grafana créé avant le 14/12/2026 n'avait pas de volume ; le recréer
+# efface ses données internes. Tableau de bord et alertes sont désormais provisionnés depuis ops/grafana
+# (sauvegarde de l'ancienne base : Desktop\AccessNode_backups\2026-12-14\grafana.db).
 services:
   mqtt:
     image: eclipse-mosquitto:2
@@ -10,6 +15,7 @@ services:
     environment:
       ACCESSNODE_MQTT_HOST: mqtt
       ACCESSNODE_DB: /data/accessnode.db
+      ACCESSNODE_ADMIN_TOKEN: ${ACCESSNODE_ADMIN_TOKEN:?définir ACCESSNODE_ADMIN_TOKEN dans .env}
     volumes:
       - accessnode_db:/data
     ports:
@@ -26,8 +32,26 @@ services:
     image: grafana/grafana:latest
     ports:
       - "127.0.0.1:3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
     volumes:
+      - grafana_data:/var/lib/grafana
       - ./ops/grafana-datasource.yml:/etc/grafana/provisioning/datasources/accessnode.yml:ro
+      - ./ops/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./ops/grafana/provisioning/alerting:/etc/grafana/provisioning/alerting:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
     depends_on: [prometheus]
+  alert-receiver:
+    image: python:3.12-slim
+    container_name: accessnode-alert-receiver-local
+    command: ["python", "/app/receiver.py"]
+    volumes:
+      - ./ops/alert-receiver:/app:ro
+      - alert_receiver_data:/data
+    networks:
+      default:
+        aliases: [accessnode-alert-receiver]
 volumes:
   accessnode_db:
+  grafana_data:
+  alert_receiver_data:

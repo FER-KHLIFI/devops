@@ -28,7 +28,7 @@ docker compose -f docker-compose.devops.yml up -d
 | Service   | URL                      | Identifiants initiaux      |
 |-----------|--------------------------|----------------------------|
 | Jenkins   | http://127.0.0.1:8080    | selon image / 1er démarrage |
-| SonarQube | http://127.0.0.1:9000    | `admin` / `admin` (à changer) |
+| SonarQube | http://127.0.0.1:9001    | `admin` / `admin` (à changer) |
 | Nexus     | http://127.0.0.1:8081    | `admin` + mot de passe dans le conteneur |
 
 Mot de passe admin Nexus :

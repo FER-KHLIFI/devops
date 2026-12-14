@@ -1,0 +1,12 @@
+# Prometheus for the staging environment (containers on the devops_default network).
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+scrape_configs:
+  - job_name: accessnode
+    static_configs:
+      - targets: ['accessnode-staging-api:8000']
+        labels: { env: staging }
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']

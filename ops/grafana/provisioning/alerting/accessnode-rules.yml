@@ -1,0 +1,75 @@
+# Alert rules as code (same definitions as the two rules created in the UI on 27/11/2026,
+# plus the MQTT link rule). Provisioned rules cannot be edited from the UI.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: AccessNode-Monitoring
+    folder: AccessNode
+    interval: 1m
+    rules:
+      - uid: accessnode-backend-down
+        title: AccessNode - Backend indisponible
+        condition: C
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        labels: { severity: critical, service: accessnode }
+        annotations:
+          summary: La passerelle AccessNode ne répond plus à Prometheus (up < 1 pendant 1 min).
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: accessnode-prom
+            model: { refId: A, expr: 'up{job="accessnode"}', instant: true }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions: [ { evaluator: { type: lt, params: [1] } } ]
+      - uid: accessnode-mqtt-rejects
+        title: AccessNode - Erreurs et rejets MQTT
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning, service: accessnode }
+        annotations:
+          summary: Trames MQTT rejetées ou erreurs de stockage dans les 5 dernières minutes.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: accessnode-prom
+            model:
+              refId: A
+              expr: 'sum(increase(accessnode_mqtt_messages_total{result=~"rejected|error"}[5m])) or vector(0)'
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions: [ { evaluator: { type: gt, params: [0] } } ]
+      - uid: accessnode-mqtt-link-down
+        title: AccessNode - Liaison MQTT perdue
+        condition: C
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        labels: { severity: critical, service: accessnode }
+        annotations:
+          summary: La passerelle n'est plus connectée au broker MQTT depuis plus d'une minute.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: accessnode-prom
+            model: { refId: A, expr: 'accessnode_mqtt_connected', instant: true }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions: [ { evaluator: { type: lt, params: [1] } } ]

@@ -1,0 +1,7 @@
+Finding:     aws_access_key_id = REDACTED
+Secret:      REDACTED
+RuleID:      aws-access-token
+File:        ops/mosquitto-prod.conf
+Line:        4
+Commit:      bad029bbb95f3ba1a6b0a385f85e4b289a7ae0c7
+12:08PM WRN leaks found: 1

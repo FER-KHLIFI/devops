@@ -9,7 +9,7 @@ Decision AccessNode::presentBadge(const std::string& id, long long nowMs) {
     for (unsigned char c : id) {
         if (!(std::isalnum(c) || c == '-' || c == '_')) valid = false;
     }
-    if (!valid) { ++emitted_; return {false, true, "BADGE_MALFORMED"}; }
+    if (!valid) { ++emitted_; return {false, true, "BADGE_INVALID"}; }
     auto seen = lastSeen_.find(id);
     if (seen != lastSeen_.end() && nowMs >= seen->second && nowMs - seen->second < 1000) {
         return {false, false, "DUPLICATE_IGNORED"};

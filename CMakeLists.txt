@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
-project(AccessNode VERSION 0.1.0 LANGUAGES CXX)
+project(AccessNode VERSION 0.5.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-add_library(accessnode_core src/access_node.cpp)
+add_library(accessnode_core src/access_node.cpp src/access_controller.cpp src/event_json.cpp)
 target_include_directories(accessnode_core PUBLIC include)
 add_executable(accessnode src/main.cpp)
 target_link_libraries(accessnode PRIVATE accessnode_core)
@@ -31,4 +31,25 @@ if(ACCESSNODE_COVERAGE)
     target_link_options(accessnode_tests PRIVATE --coverage)
 endif()
 enable_testing()
-add_test(NAME accessnode_core_tests COMMAND accessnode_tests)
+# One CTest entry per test case -> one <testcase> per case in the JUnit report.
+# Names start with the test id (UN-xx) used in the traceability matrix.
+set(ACCESSNODE_TEST_CASES
+    UN-01_badge_actif_accorde
+    UN-02_badge_inconnu_refuse
+    UN-03_badge_revoque_refuse
+    UN-04_badge_invalide_refuse
+    UN-05_deverrouillage_3s_limites
+    UN-06_anti_rebond_1s
+    UN-07_alarme_porte_10s_limites
+    UN-08_reseau_indisponible_fail_secure
+    UN-09_un_evenement_par_tentative
+    UN-10_serialisation_json_v1
+    UN-11_uuid_v4_et_horodatage_utc
+    UN-12_echappement_json
+    UN-13_controleur_hal_actionneurs
+    UN-14_controleur_erreur_capteur_porte
+    UN-15_scenario_historique_12_checks
+    UN-16_performance_decision_p95)
+foreach(tc ${ACCESSNODE_TEST_CASES})
+    add_test(NAME ${tc} COMMAND accessnode_tests ${tc})
+endforeach()

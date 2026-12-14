@@ -4,7 +4,7 @@
 </style></head><body>
 <header><h1>◈ AccessNode</h1><p>Contrôle d’accès RFID · Tableau de bord local</p></header><main>
 <section class="kpis"><div class="card">Événements<div class="number" id="total">—</div></div><div class="card">Autorisés<div class="number green" id="allowed">—</div></div><div class="card">Refusés<div class="number red" id="denied">—</div></div></section>
-<section class="panel"><h2>Journal des événements</h2><div class="toolbar"><input id="search" placeholder="Rechercher un badge…" aria-label="Rechercher un badge"><select id="filter" aria-label="Filtrer les décisions"><option value="all">Toutes les décisions</option><option value="allowed">Accès autorisés</option><option value="denied">Accès refusés</option></select><small id="updated">Actualisation automatique · 3 s</small></div><p id="error" class="error" role="status"></p><table><thead><tr><th>ID</th><th>Badge</th><th>Décision</th><th>Date UTC</th><th>Porte</th></tr></thead><tbody id="events"></tbody></table></section>
+<section class="panel"><h2>Journal des événements</h2><div class="toolbar"><input id="search" placeholder="Rechercher un badge…" aria-label="Rechercher un badge"><select id="filter" aria-label="Filtrer les décisions"><option value="all">Toutes les décisions</option><option value="allowed">Accès autorisés</option><option value="denied">Accès refusés</option></select><input id="token" type="password" autocomplete="off" placeholder="Jeton administrateur" aria-label="Jeton administrateur" style="flex:0 1 220px"><small id="updated">Actualisation automatique · 3 s</small></div><p id="error" class="error" role="status"></p><table><thead><tr><th>ID</th><th>Badge</th><th>Décision</th><th>Date UTC</th><th>Porte</th></tr></thead><tbody id="events"></tbody></table></section>
 <footer>Prototype pédagogique — ne pas déployer en production sans authentification, TLS et politique de confidentialité.</footer>
 </main><script>
 const $=id=>document.getElementById(id);
@@ -24,11 +24,17 @@ function render(){
   if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.className='hint';td.textContent='Aucun événement correspondant';tr.append(td);tbody.append(tr)}
 }
 async function refresh(){try{
- const [response,statsResponse]=await Promise.all([fetch('/events'),fetch('/stats')]);
- if(!response.ok||!statsResponse.ok)throw Error('API inaccessible ou autorisation requise');
+ const token=$('token').value.trim();
+ if(!token)throw Error('Saisir le jeton administrateur pour afficher le journal');
+ const opts={headers:{'X-Admin-Token':token},cache:'no-store'};
+ const [response,statsResponse]=await Promise.all([fetch('/events',opts),fetch('/stats',opts)]);
+ if(response.status===401||statsResponse.status===401)throw Error('Jeton refusé (401)');
+ if(!response.ok||!statsResponse.ok)throw Error('API inaccessible ('+response.status+')');
  currentEvents=await response.json();const stats=await statsResponse.json();
  $('total').textContent=stats.total;$('allowed').textContent=stats.allowed;$('denied').textContent=stats.denied;
  $('error').textContent='';$('updated').textContent='Mis à jour '+new Date().toLocaleTimeString('fr-FR');render();
  }catch(err){$('error').textContent=err.message}}
+$('token').value=sessionStorage.getItem('accessnode-token')||'';
+$('token').addEventListener('change',()=>{sessionStorage.setItem('accessnode-token',$('token').value.trim());refresh()});
 $('search').addEventListener('input',render);$('filter').addEventListener('change',render);refresh();setInterval(refresh,3000);
 </script></body></html>

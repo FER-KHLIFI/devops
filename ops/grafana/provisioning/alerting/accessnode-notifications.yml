@@ -1,0 +1,19 @@
+# Notification channel: webhook to the local alert receiver (ops/alert-receiver).
+# Real e-mail would need SMTP settings (GF_SMTP_*) provided as secrets, never in Git.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: accessnode-webhook
+    receivers:
+      - uid: accessnode-webhook
+        type: webhook
+        settings:
+          url: http://accessnode-alert-receiver:8080/alerts
+          httpMethod: POST
+policies:
+  - orgId: 1
+    receiver: accessnode-webhook
+    group_by: ['alertname']
+    group_wait: 10s
+    group_interval: 30s
+    repeat_interval: 1h
