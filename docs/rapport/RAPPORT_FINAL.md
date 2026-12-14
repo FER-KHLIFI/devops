@@ -414,6 +414,18 @@ partir du plugin « Prometheus metrics ».
 
 *Build #35 sur `main` : déclenché par un changement de code, réussi, tests sans erreur.*
 
+![Nexus, version 0.5.0-b35](../evidence/captures/07-nexus.png){width=100%}
+
+*Nexus, dépôt accessnode-raw : les fichiers de la version 0.5.0-b35 (la version b22 est conservée).*
+
+![Grafana, règles d'alerte](../evidence/captures/10-grafana-alertes.png){width=100%}
+
+*Les trois règles d'alerte provisionnées.*
+
+![Pull Request 6 relue et approuvée](../evidence/captures/12-pr-revue.png){width=75%}
+
+*Pull Request n° 6 : relecture, réponse et fusion.*
+
 Autres captures attendues : `docs/soutenance/CAPTURES.md`.
 
 # 7. Matrice de traçabilité

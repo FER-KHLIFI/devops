@@ -23,7 +23,7 @@ Légende : ✔ fait ; ◐ partiel ; ✘ manquant ; — sans objet.
 | GIT-05 aucun secret | ✔ | Gitleaks | rapport | — |
 | Déclenchement à chaque push | ◐ `main`, `feature/conformite-cdc`, `defaut/*` | builds #26 à #32 automatiques | journal | élargir la liste si besoin |
 | Étapes 1 à 7, 10 à 12, parallélisme, archivage | ✔ | #25 | artefacts | — |
-| Étape 9 publication Nexus (avec images) | ✔ | build #35 | version 0.5.0-b35 | capture |
+| Étape 9 publication Nexus (avec images) | ✔ | build #35 | `captures/07-nexus.png` | — |
 | DAST, promotion manuelle (recommandés) | ✘ | — | — | facultatif |
 | Métriques, Grafana, Jenkins supervisé, alertes | ✔ | métrique Jenkins lue par Prometheus | dépôt, `docs/evidence/` | captures |
 | Portes qualité (tests, couverture, secrets, images) | ✔ | #25, #26 à #29 | artefacts | — |
