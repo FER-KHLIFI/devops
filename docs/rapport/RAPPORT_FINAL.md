@@ -434,7 +434,7 @@ le dernier événement. Trois règles d'alerte sont provisionnées, avec notific
 |---|---|---|
 | Backend indisponible | `up{job="accessnode"} < 1` pendant 1 min | API arrêtée : *firing* en 120 s, notification reçue, retour à la normale 55 s après redémarrage |
 | Liaison MQTT perdue | `accessnode_mqtt_connected < 1` pendant 1 min | broker arrêté : *firing* en 115 s, notification reçue, retour à la normale en 55 s |
-| Erreurs et rejets MQTT | `increase(rejected|error [5m]) > 0` | ne s'est pas déclenchée → défaut INC-08 diagnostiqué et corrigé |
+| Erreurs et rejets MQTT | `increase(rejected|error [5m]) > 0` | ne s'est pas déclenchée → défaut INC-08 corrigé ; retest (build #22) : *firing* 51 s après une trame invalide |
 
 # 11. Limites et améliorations
 

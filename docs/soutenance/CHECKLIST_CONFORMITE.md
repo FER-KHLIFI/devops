@@ -20,7 +20,7 @@
 | Dépendances et sécurité, Gitleaks, Trivy | P07, `SECURITE.md` | Conforme |
 | Publication dans Nexus | build #22 : 6 fichiers publiés et vérifiés par SHA-256 (P09) | Conforme |
 | Staging et smoke tests | `ops/staging/deploy.sh`, ST-01/02 (P01) | Conforme (étapes Jenkins des builds #21 et #22) |
-| Supervision ≥ 4 panneaux, ≥ 2 alertes | 7 panneaux, 3 règles ; 2 déclenchées (P06) | Conforme ; 3e alerte à retester (P10) |
+| Supervision ≥ 4 panneaux, ≥ 2 alertes | 7 panneaux, 3 règles, toutes déclenchées (P06, P10) | Conforme |
 | Surveillance du système et du pipeline | métriques Prometheus de la passerelle ; pipeline suivi dans Jenkins | Partiel (pas de métriques Jenkins dans Grafana) |
 | Trois injections de défauts documentées | 5 injections (P04, P05) | Conforme |
 | Analyse des risques | `RAPPORT_FINAL.md` §4.2 | Conforme |
