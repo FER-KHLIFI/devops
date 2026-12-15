@@ -142,7 +142,7 @@ retest de l'alerte des rejets : `grafana-alert-rejets-retest.log`.
 
 - **REQ-F05** : la périodicité de 200 ms relève de la boucle matérielle ; la simulation appelle
   `tick()` à chaque commande. À valider sur cible (HIL) si le banc existe.
-- **REQ-F07** : la pseudonymisation du badge n'est pas implémentée (le badge est stocké en clair).
+- **REQ-F07** : la pseudonymisation est faite (HMAC-SHA-256) depuis le 14/12/2026 ; les entrées antérieures restent en clair.
 - **Cahier des charges v1.0** non retenu : LOCKOUT après 3 refus, état SAFE après 3 lectures de porte
   en erreur ou liaison perdue > 60 s, trame `{v,id,ts,seq,uid,decision}`, `/api/v1/events`.
 - Les tests de performance sont exécutés sur un poste Windows / Docker Desktop (12 CPU), sans charge

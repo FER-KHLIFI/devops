@@ -180,7 +180,7 @@ binôme** (voir `docs/revues/REVUE_EXIGENCES.md`).
 | REQ-S01 | P1 | Perte de communication : verrouillage maintenu | Aucun accès réseau coupé ; reprise au retour | R-02 (6) |
 | REQ-S02 | P1 | Journal réservé aux administrateurs authentifiés | 401 sans jeton valide, 503 sans jeton serveur | R-07 (6) |
 | REQ-S03 | P1 | Aucun secret dans Git ni dans les journaux | Gitleaks : 0 fuite (étape bloquante) | R-07 (6) |
-| REQ-I01 | P1 | Message JSON v1 complet, sinon rejet | Champs event_id, badge_id, timestamp, decision, door_state | R-03 (9) |
+| REQ-I01 | P1 | Message JSON v1 complet, sinon rejet | Champs version (= 1), event_id, badge_id, timestamp, decision, door_state | R-03 (9) |
 | REQ-C01 | P1 | Passerelle en image Docker ; logique séparée du matériel par une HAL | Image construite et saine ; contrôleur testé avec HAL simulée | R-09 (4) |
 
 ## 2.3 Analyse des risques
@@ -256,8 +256,8 @@ Badges fictifs `RFID-001` à `RFID-003`. Aucune donnée personnelle réelle.
 
 | Revue | État | Document |
 |---|---|---|
-| Revue des exigences (liste de contrôle, anomalies, décisions) | préparée, **non tenue** | `docs/revues/REVUE_EXIGENCES.md` |
-| Revue du code par Pull Request | préparée, **non tenue** | `docs/revues/REVUE_CODE.md` |
+| Revue des exigences (liste de contrôle, anomalies, décisions) | tenue, compte rendu déposé par Mhennia le 16/12 (`dc84ebe`) : 10 anomalies acceptées, 4 nouvelles, accord sous réserve de NA-01 et NA-02, corrigées | `docs/revues/REVUE_EXIGENCES.md` |
+| Revue du code par Pull Request | tenue le 14/12, PR n° 6 approuvée, 1 remarque et 1 question traitées | `docs/revues/REVUE_CODE.md` |
 
 L'analyse statique (cppcheck, ruff, bandit, SonarQube) tourne à chaque build et ses écarts sont corrigés
 avant livraison.
@@ -311,7 +311,7 @@ GitHub --pollSCM (2 min)--> Jenkins --> SonarQube (qualité) | Nexus (artefacts)
 
 Branches `feature/*`, `fix/*`, `docs/*` fusionnées dans `main` par Pull Request ; branches `defaut/*` jamais
 fusionnées (`docs/GESTION_CONFIGURATION.md`). Les Pull Requests n° 1 à 5 ont été fusionnées sans relecture
-par l'autre membre ; c'est un écart reconnu.
+(écart reconnu) ; la n° 6 a été relue et approuvée avant fusion.
 
 ## 5.2 Étapes et portes
 
@@ -354,7 +354,11 @@ module Compose. DAST (ZAP) et promotion manuelle, recommandés par le cahier des
 | SonarQube | Quality Gate OK (nouvelles violations 0, couverture du nouveau code 100 %, duplication 0 %) |
 | Trivy | API : 47 HIGH, 0 CRITICAL ; nœud : 46 HIGH, 0 CRITICAL |
 | Traçabilité | 19/19 exigences conformes |
-| Nexus | non publié sur ce build (branche autre que `main`) ; dernière publication vérifiée : build #22 |
+| Nexus | non publié sur ce build (branche) ; voir le build #35 ci-dessous |
+
+Le build **#35** (`21959e7`, `main`, après fusion de la PR n° 6) a réussi et publié la version `0.5.0-b35`
+dans Nexus : 10 fichiers (binaire, passerelle, sources, images Docker, SBOM, manifeste, empreintes), envoyés
+(HTTP 201), retéléchargés et vérifiés par `sha256sum`.
 
 ## 6.2 Performance (build #25, poste de développement)
 
@@ -398,7 +402,31 @@ partir du plugin « Prometheus metrics ».
 
 ## 6.4 Captures d'écran
 
-Captures à insérer par le binôme (liste dans `docs/soutenance/CAPTURES.md`) : aucune n'est encore intégrée.
+![SonarQube, projet AccessNode](../evidence/captures/05-sonar-gate.png){width=100%}
+
+*SonarQube après le build #35 : Quality Gate réussi, 0 problème de sécurité et de fiabilité, aucun hotspot.*
+
+![Grafana, supervision AccessNode et Jenkins](../evidence/captures/08-grafana.png){width=100%}
+
+*Grafana (staging) : les sept panneaux applicatifs et les trois panneaux Jenkins.*
+
+![Jenkins, build 35](../evidence/captures/01-jenkins-build-35.png){width=100%}
+
+*Build #35 sur `main` : déclenché par un changement de code, réussi, tests sans erreur.*
+
+![Nexus, version 0.5.0-b35](../evidence/captures/07-nexus.png){width=100%}
+
+*Nexus, dépôt accessnode-raw : les fichiers de la version 0.5.0-b35 (la version b22 est conservée).*
+
+![Grafana, règles d'alerte](../evidence/captures/10-grafana-alertes.png){width=100%}
+
+*Les trois règles d'alerte provisionnées.*
+
+![Pull Request 6 relue et approuvée](../evidence/captures/12-pr-revue.png){width=75%}
+
+*Pull Request n° 6 : relecture, réponse et fusion.*
+
+Autres captures attendues : `docs/soutenance/CAPTURES.md`.
 
 # 7. Matrice de traçabilité
 
@@ -433,6 +461,10 @@ Bilan : **19/19 conformes** au build #25. REQ-F05 est vérifiée en horloge simu
 
 Campagne du 14/12/2026, job Jenkins `accessnodes`. Chaque défaut a été poussé sur une branche `defaut/*`
 (jamais fusionnée) ; Jenkins l'a construit et a refusé la livraison. Les heures sont en UTC.
+
+![Jenkins, builds rouges 26 à 29 puis verts](../evidence/captures/03-jenkins-defauts-rouges.png){width=100%}
+
+*Les builds #26 à #29 (défauts injectés) échouent en 15 à 20 s ; les builds #30 à #32, après correction, réussissent.*
 
 ## 8.1 FI-J01 — Badge révoqué accepté (défaut fonctionnel)
 
@@ -503,7 +535,8 @@ défauts : doublon dépendant de la casse, messages perdus à l'arrêt, alerte q
 - Pseudonymisation : les entrées antérieures au 14/12 restent en clair ; la clé par défaut est le jeton administrateur.
 - Jenkins : avis de sécurité sur le cœur 2.541.3 et certains plugins, Java 17 en fin de support, socket Docker monté.
 - DAST (ZAP) et promotion manuelle, recommandés, non réalisés.
-- Revues formelles non tenues ; contributions Git d'un seul compte à ce jour.
+- Aucune exigence ne couvre un capteur de porte en erreur (NA-04, limite acceptée en revue) ; les énoncés ne sont
+  pas rédigés avec « doit » et trois combinent deux actions (NA-03, reformulation reportée après v1.0).
 
 ## 9.3 Améliorations
 

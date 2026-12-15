@@ -1,6 +1,6 @@
 # Revue formelle des exigences
 
-**Statut : PRÉPARÉE — pas encore tenue.** À remplir pendant la réunion, sans rien pré-remplir.
+**Statut : TENUE** (compte rendu déposé par Mhennia, commit `dc84ebe`). NA-01 et NA-02 corrigées dans la Pull Request de clôture.
 
 Document revu : `docs/validation/exigences.json` (19 exigences) et `REGISTRE_RISQUES.md`.
 Base de départ : journal de revue préparé le 29/10/2026 (10 anomalies potentielles AN-01 à AN-10).

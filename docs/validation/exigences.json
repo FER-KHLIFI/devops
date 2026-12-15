@@ -227,7 +227,7 @@
   "priority": "P1",
   "risk": "R-03 (9)",
   "statement": "Message JSON v1 complet, sinon rejet",
-  "criterion": "Champs event_id, badge_id, timestamp, decision, door_state",
+  "criterion": "Champs version (= 1), event_id, badge_id, timestamp, decision, door_state",
   "tests": [
    "UN-10",
    "UN-11",
