@@ -180,7 +180,7 @@ binôme** (voir `docs/revues/REVUE_EXIGENCES.md`).
 | REQ-S01 | P1 | Perte de communication : verrouillage maintenu | Aucun accès réseau coupé ; reprise au retour | R-02 (6) |
 | REQ-S02 | P1 | Journal réservé aux administrateurs authentifiés | 401 sans jeton valide, 503 sans jeton serveur | R-07 (6) |
 | REQ-S03 | P1 | Aucun secret dans Git ni dans les journaux | Gitleaks : 0 fuite (étape bloquante) | R-07 (6) |
-| REQ-I01 | P1 | Message JSON v1 complet, sinon rejet | Champs event_id, badge_id, timestamp, decision, door_state | R-03 (9) |
+| REQ-I01 | P1 | Message JSON v1 complet, sinon rejet | Champs version (= 1), event_id, badge_id, timestamp, decision, door_state | R-03 (9) |
 | REQ-C01 | P1 | Passerelle en image Docker ; logique séparée du matériel par une HAL | Image construite et saine ; contrôleur testé avec HAL simulée | R-09 (4) |
 
 ## 2.3 Analyse des risques
@@ -256,7 +256,7 @@ Badges fictifs `RFID-001` à `RFID-003`. Aucune donnée personnelle réelle.
 
 | Revue | État | Document |
 |---|---|---|
-| Revue des exigences (liste de contrôle, anomalies, décisions) | préparée, **non tenue** | `docs/revues/REVUE_EXIGENCES.md` |
+| Revue des exigences (liste de contrôle, anomalies, décisions) | tenue, compte rendu déposé par Mhennia le 16/12 (`dc84ebe`) : 10 anomalies acceptées, 4 nouvelles, accord sous réserve de NA-01 et NA-02, corrigées | `docs/revues/REVUE_EXIGENCES.md` |
 | Revue du code par Pull Request | tenue le 14/12, PR n° 6 approuvée, 1 remarque et 1 question traitées | `docs/revues/REVUE_CODE.md` |
 
 L'analyse statique (cppcheck, ruff, bandit, SonarQube) tourne à chaque build et ses écarts sont corrigés
@@ -535,7 +535,8 @@ défauts : doublon dépendant de la casse, messages perdus à l'arrêt, alerte q
 - Pseudonymisation : les entrées antérieures au 14/12 restent en clair ; la clé par défaut est le jeton administrateur.
 - Jenkins : avis de sécurité sur le cœur 2.541.3 et certains plugins, Java 17 en fin de support, socket Docker monté.
 - DAST (ZAP) et promotion manuelle, recommandés, non réalisés.
-- Revue formelle des exigences non tenue ; contributions Git d'un seul compte à ce jour.
+- Aucune exigence ne couvre un capteur de porte en erreur (NA-04, limite acceptée en revue) ; les énoncés ne sont
+  pas rédigés avec « doit » et trois combinent deux actions (NA-03, reformulation reportée après v1.0).
 
 ## 9.3 Améliorations
 

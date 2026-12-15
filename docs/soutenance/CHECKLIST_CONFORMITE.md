@@ -9,16 +9,16 @@ Légende : ✔ fait ; ◐ partiel ; ✘ manquant ; — sans objet.
 |---|---|---|---|---|
 | SUJ-01 à SUJ-07 | ✔ | build #25 | artefacts Jenkins | — |
 | SUJ-08 (IA) | — | — | — | — |
-| §2.1 exigences, critères, risques, tests | ✔ | 19/19 au build #25 | `traceability.md` | confirmer en revue |
-| VAL-01 risques, VAL-02 plan de test | ✔ | revue non tenue | dépôt | approuver en revue |
+| §2.1 exigences, critères, risques, tests | ✔ | 19/19 au build #35, revue tenue | `traceability.md` | — |
+| VAL-01 risques, VAL-02 plan de test | ✔ | revue tenue | dépôt | — |
 | VAL-03 à VAL-06 | ✔ | tests verts | JUnit | — |
 | VAL-07 couverture par composant | ✔ | C++ 98 %, Python 100 % (#25) | rapports de couverture | — |
 | VAL-08 traçabilité, VAL-09 statique | ✔ | #25 | artefacts | — |
-| VAL-10 deux revues formelles | ◐ revue de code faite | PR n° 6 approuvée | `REVUE_CODE.md` | **tenir la revue des exigences** |
+| VAL-10 deux revues formelles | ✔ | PR n° 6, commit `dc84ebe` | `REVUE_CODE.md`, `REVUE_EXIGENCES.md` | corriger les dates du compte rendu |
 | VAL-11 trois défauts détectés | ✔ | #26, #29, #28 puis #30 à #32 verts | `FICHES_INCIDENT.md` | — |
 | GIT-01 dépôt, enseignante ajoutée | ◐ | ✘ | ✘ | **ajouter l'enseignante** |
 | GIT-02 relecture avant fusion | ✔ | PR n° 6 | GitHub, `REVUE_CODE.md` | — |
-| GIT-03 contribution des deux membres | ✘ | ✘ | ✘ | **commits de Mhennia** |
+| GIT-03 contribution des deux membres | ◐ | 1 commit du compte `belhajmariem25-beep` | `dc84ebe` | remplir la répartition du travail |
 | GIT-04 tags et README | ◐ README fait | — | dépôt | accord pour `v1.0` |
 | GIT-05 aucun secret | ✔ | Gitleaks | rapport | — |
 | Déclenchement à chaque push | ◐ `main`, `feature/conformite-cdc`, `defaut/*` | builds #26 à #32 automatiques | journal | élargir la liste si besoin |
@@ -35,5 +35,5 @@ Légende : ✔ fait ; ◐ partiel ; ✘ manquant ; — sans objet.
 | IA et outils déclarés | ✔ | — | rapport §10.2 | relire |
 | Chaque membre explique tout | ✘ | ✘ | — | répétition à deux |
 
-Estimation : **42 points validés, 9 partiels, 3 manquants sur 54** (78 %, ou 86 % avec les partiels à
+Estimation : **43 points validés, 9 partiels, 2 manquants sur 54** (80 %, ou 88 % avec les partiels à
 moitié). Le projet n'est pas terminé.
